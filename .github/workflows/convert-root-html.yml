@@ -1,0 +1,39 @@
+name: Convert Root HTML to JPG
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.html'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright & Chromium
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+
+      - name: Convert all root HTML files to JPG
+        run: node convert.mjs
+
+      - name: Commit JPG files to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/*.jpg
+          git diff --staged --quiet || git commit -m "chore: render HTML to JPG"
+          git push
