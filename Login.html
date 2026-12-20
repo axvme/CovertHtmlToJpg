@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — 01 Login &amp; Welcome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="min-h-[1024px] w-full bg-canvas flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Minimal Utility Bar -->
+    <header class="w-full px-3xl min-h-[52px] py-md flex items-center justify-between">
+      <div class="flex items-center gap-md">
+        <!-- Brand Mark: #3B82F6 rounded-square with cloud + folded page + ++ -->
+        <div class="w-7 h-7 rounded bg-accent-blue flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 14.5H14.2C15.75 14.5 17 13.25 17 11.7C17 10.3 15.98 9.14 14.64 8.94C14.15 6.69 12.15 5 9.75 5C7.15 5 5.02 7 4.78 9.54C3.48 9.85 2.5 11.02 2.5 12.42C2.5 13.57 3.84 14.5 5.5 14.5Z" stroke="#F3F4F6" stroke-width="1.4" stroke-linejoin="round"></path>
+            <path d="M8 8.5H10.5L12 10V13H8V8.5Z" fill="#3B82F6" stroke="#F3F4F6" stroke-width="1.2" stroke-linejoin="round"></path>
+            <path d="M13.2 6.2H15.2M14.2 5.2V7.2" stroke="#F3F4F6" stroke-width="1.2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tracking-tight">Cloud Note</span>
+        <!-- COMPONENT: badge-status -->
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-full bg-surface border border-border-subtle text-text-muted font-mono text-mono-xs">
+          <span data-design-text-token="mono-xs">LOCAL-FIRST</span>
+        </span>
+      </div>
+
+      <!-- Language Switcher Segmented Pill -->
+      <!-- COMPONENT: tabs-compact -->
+      <div data-component-id="tabs-compact" data-component-type="tabs" data-component-variant="horizontal" class="inline-flex items-center p-xs rounded bg-surface border border-border-subtle gap-xs" role="tablist" aria-label="Language switcher">
+        <button type="button" role="tab" data-lang="en" aria-selected="true" class="px-sm py-xs rounded-sm bg-surface-active text-text-primary font-mono text-mono-xs transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="mono-xs">EN</span>
+        </button>
+        <button type="button" role="tab" data-lang="id" aria-selected="false" class="px-sm py-xs rounded-sm text-text-muted hover:text-text-primary font-mono text-mono-xs transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="mono-xs">ID</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Centered 2-Column Workspace Showcase + Auth Card -->
+    <main class="w-full max-w-[1240px] mx-auto px-3xl py-xl flex-1 flex items-center">
+      <div class="w-full flex flex-col lg:flex-row items-center justify-between gap-3xl">
+
+        <!-- Left Column (~54% width — Brand Value & Split View Preview) -->
+        <section class="w-full lg:w-[54%] flex flex-col gap-xl" aria-label="Workspace overview">
+          <div class="flex flex-col gap-md">
+            <h1 data-design-text-token="headline-xl" class="font-headline text-headline-xl-mobile lg:text-headline-xl text-text-primary text-balance">
+              One workspace for notes, code, and AI.
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted max-w-prose text-pretty">
+              Write in Rich Text, Markdown, or Plain Text, edit code in a split workspace, and keep full control over your files and AI keys.
+            </p>
+          </div>
+
+          <!-- Compact Flat Split-View Editor Preview Frame -->
+          <div class="w-full bg-surface border border-border-subtle rounded-md overflow-hidden">
+            <!-- Mini Tab Bar -->
+            <div class="bg-surface border-b border-border-subtle px-md py-sm flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-md min-w-0">
+                <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                  <span class="w-2.5 h-2.5 rounded-full bg-border-subtle"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-border-subtle"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-border-subtle"></span>
+                </div>
+                <div class="flex items-center gap-xs min-w-0">
+                  <div class="inline-flex items-center gap-1.5 px-sm py-xs rounded-sm text-text-muted font-mono text-mono-xs">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">description</span>
+                    <span data-design-text-token="mono-xs">spec.md</span>
+                  </div>
+                  <div class="inline-flex items-center gap-1.5 px-sm py-xs rounded-sm bg-surface-active text-text-primary font-mono text-mono-xs">
+                    <span class="material-symbols-outlined text-[14px] text-accent-blue" aria-hidden="true">code</span>
+                    <span data-design-text-token="mono-xs">sync-engine.ts</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini Mode Pills [Note | Split | Code] -->
+              <div class="inline-flex items-center p-0.5 rounded-sm bg-surface-sunken border border-border-subtle gap-0.5 shrink-0" role="tablist" aria-label="Editor layout preview">
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm text-text-muted font-mono text-mono-xs">Note</span>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-active text-text-primary font-mono text-mono-xs">Split</span>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm text-text-muted font-mono text-mono-xs">Code</span>
+              </div>
+            </div>
+
+            <!-- Mini 50/50 Split Interior -->
+            <div class="grid grid-cols-1 sm:grid-cols-[44%_56%] divide-y sm:divide-y-0 sm:divide-x divide-border-subtle">
+              <!-- Left Mini Pane: Markdown Note -->
+              <div class="p-lg bg-surface flex flex-col gap-md">
+                <div data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                  Sync Engine Spec
+                </div>
+                <div class="flex flex-col gap-sm">
+                  <div class="flex items-center gap-sm">
+                    <span class="w-4 h-4 rounded-sm bg-accent-blue flex items-center justify-center shrink-0" aria-hidden="true">
+                      <span class="material-symbols-outlined text-[12px] text-text-primary">check</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Local buffer flush</span>
+                  </div>
+                  <div class="flex items-center gap-sm">
+                    <span class="w-4 h-4 rounded-sm border border-border-subtle bg-surface-sunken shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Conflict prompt</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Mini Pane: TypeScript Code -->
+              <div class="bg-surface-sunken flex font-mono text-mono-sm overflow-x-auto">
+                <div class="bg-surface-sunken border-r border-border-subtle px-sm py-md text-text-muted select-none text-right shrink-0 flex flex-col" aria-hidden="true">
+                  <span>1</span>
+                  <span>2</span>
+                  <span>3</span>
+                  <span>4</span>
+                  <span>5</span>
+                  <span>6</span>
+                </div>
+                <pre class="px-sm py-md text-text-primary font-mono text-mono-sm m-0"><code><span class="text-code-keyword">export async function</span> <span class="text-code-fn">syncFile</span>(doc: <span class="text-code-type">NoteDoc</span>) {
+  <span class="text-code-keyword">const</span> rev = <span class="text-code-keyword">await</span> saveLocal(doc);
+  <span class="text-code-keyword">return</span> pushRemote(rev);
+}</code></pre>
+              </div>
+            </div>
+
+            <!-- Mini Bottom Status Bar -->
+            <div class="bg-surface border-t border-border-subtle px-md py-xs flex items-center justify-between gap-md font-mono text-mono-xs text-text-muted">
+              <div class="flex items-center gap-md">
+                <!-- COMPONENT: badge-dot-online -->
+                <span data-component-id="badge-dot-online" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-sm text-text-muted font-mono text-mono-xs">
+                  <span class="w-2 h-2 rounded-full bg-status-online" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Online · Synced</span>
+                </span>
+                <span class="text-border-subtle" aria-hidden="true">|</span>
+                <span data-design-text-token="mono-xs">TypeScript</span>
+              </div>
+              <span data-design-text-token="mono-xs">BYOK Ready</span>
+            </div>
+          </div>
+
+          <!-- 3 Clean Flat Value Rows -->
+          <ul class="flex flex-col gap-md" aria-label="Core workspace principles">
+            <li class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[18px] text-text-muted shrink-0" aria-hidden="true">edit_note</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Core editors work offline and without AI</span>
+            </li>
+            <li class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[18px] text-text-muted shrink-0" aria-hidden="true">key</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Free first — Bring Your Own AI Key (BYOK)</span>
+            </li>
+            <li class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[18px] text-text-muted shrink-0" aria-hidden="true">hard_drive</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Local-first storage with optional external cloud sync</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Right Column (~40% width, max 400px — Centered Auth Card) -->
+        <section class="w-full lg:w-[40%] max-w-[400px] bg-surface border border-border-subtle rounded-lg p-xl flex flex-col gap-md shrink-0" aria-label="Authentication">
+
+          <!-- Top Segmented Switcher [ Sign In | Create Account ] -->
+          <!-- COMPONENT: tabs-horizontal -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Authentication mode" class="grid grid-cols-2 p-xs rounded bg-surface-sunken border border-border-subtle gap-xs">
+              <button type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="auth-form-panel" tabindex="0" class="py-sm px-md rounded-sm bg-surface-active text-text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">Sign In</span>
+              </button>
+              <button type="button" role="tab" id="tab-create" aria-selected="false" aria-controls="auth-form-panel" tabindex="-1" class="py-sm px-md rounded-sm text-text-muted hover:text-text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">Create Account</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card Heading -->
+          <div class="flex flex-col gap-xs">
+            <h2 id="auth-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">
+              Welcome back
+            </h2>
+            <p id="auth-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+              Sign in to sync your workspace across devices.
+            </p>
+          </div>
+
+          <!-- OAuth Providers -->
+          <div class="flex flex-col gap-sm">
+            <!-- Primary OAuth Button: Continue with Google -->
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-surface-active hover:bg-border-subtle border border-border-subtle text-text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.04 3.02l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.48 0-.72-.06-1.41-.19-2.08H12z"></path>
+                <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.42l-3.3-2.56c-.91.61-2.08.98-3.32.98-2.55 0-4.71-1.72-5.48-4.04H3.1v2.64C4.75 19.87 8.11 22 12 22z"></path>
+                <path fill="#FBBC05" d="M6.52 13.96c-.2-.61-.31-1.26-.31-1.96s.11-1.35.31-1.96V7.4H3.1C2.4 8.8 2 10.36 2 12s.4 3.2 1.1 4.6l3.42-2.64z"></path>
+                <path fill="#4285F4" d="M12 6c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 2.99 14.7 2 12 2 8.11 2 4.75 4.13 3.1 7.4l3.42 2.64C7.29 7.72 9.45 6 12 6z"></path>
+              </svg>
+              <span data-design-text-token="label-md">Continue with Google</span>
+            </button>
+
+            <!-- Secondary OAuth Row: GitHub & Microsoft -->
+            <div class="grid grid-cols-2 gap-sm">
+              <!-- COMPONENT: button-secondary -->
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-md py-md rounded bg-surface-active hover:bg-border-subtle border border-border-subtle text-text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+                </svg>
+                <span data-design-text-token="label-md">GitHub</span>
+              </button>
+
+              <!-- COMPONENT: button-secondary -->
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-md py-md rounded bg-surface-active hover:bg-border-subtle border border-border-subtle text-text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+                <svg width="15" height="15" viewBox="0 0 21 21" aria-hidden="true">
+                  <rect x="1" y="1" width="9" height="9" fill="#F25022"></rect>
+                  <rect x="11" y="1" width="9" height="9" fill="#7FBA00"></rect>
+                  <rect x="1" y="11" width="9" height="9" fill="#00A4EF"></rect>
+                  <rect x="11" y="11" width="9" height="9" fill="#FFB900"></rect>
+                </svg>
+                <span data-design-text-token="label-md">Microsoft</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Divider: or with email -->
+          <div class="flex items-center gap-md" aria-hidden="true">
+            <div class="h-px flex-1 bg-border-subtle"></div>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">or with email</span>
+            <div class="h-px flex-1 bg-border-subtle"></div>
+          </div>
+
+          <!-- Email & Password Form -->
+          <form id="auth-form-panel" class="flex flex-col gap-md" onsubmit="return false;">
+            <!-- COMPONENT: input-field-text -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="email" class="flex flex-col gap-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Email</span>
+              <input type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" class="w-full px-md py-md rounded bg-surface-sunken border border-border-subtle text-text-primary placeholder:text-text-muted font-body text-body-sm focus:border-accent-blue focus:ring-1 focus:ring-accent-blue focus:outline-none transition-colors duration-state-change ease-state-change">
+            </label>
+
+            <!-- COMPONENT: input-field-password -->
+            <div data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <label for="auth-password" data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Password</label>
+                <a id="forgot-link" href="#" data-design-text-token="label-sm" class="font-label text-label-sm text-accent-blue hover:underline">Forgot password?</a>
+              </div>
+              <div class="relative flex items-center">
+                <input id="auth-password" type="password" autocomplete="current-password" value="••••••••••••" class="w-full pl-md pr-3xl py-md rounded bg-surface-sunken border border-border-subtle text-text-primary placeholder:text-text-muted font-body text-body-sm focus:border-accent-blue focus:ring-1 focus:ring-accent-blue focus:outline-none transition-colors duration-state-change ease-state-change">
+                <button id="toggle-password" type="button" aria-label="Show password" class="absolute right-md inline-flex items-center justify-center text-text-muted hover:text-text-primary transition-colors duration-state-change">
+                  <span id="toggle-password-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary Submit Button -->
+            <!-- COMPONENT: button-primary -->
+            <button id="auth-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-accent-blue hover:bg-accent-blue-hover text-text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span id="auth-submit-label" data-design-text-token="label-md">Sign In</span>
+            </button>
+          </form>
+
+          <!-- Divider -->
+          <div class="h-px w-full bg-border-subtle" aria-hidden="true"></div>
+
+          <!-- Guest Mode Block -->
+          <div class="flex flex-col gap-sm">
+            <!-- COMPONENT: button-outline -->
+            <button data-component-id="button-outline" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-canvas hover:bg-surface-active border border-border-subtle text-text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span class="material-symbols-outlined text-text-muted text-[18px]" aria-hidden="true">laptop_mac</span>
+              <span data-design-text-token="label-md">Continue as Guest (Local Only)</span>
+            </button>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted text-center text-pretty">
+              Work offline with no account. Migrate local files anytime after sign-up.
+            </p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Bottom Minimal Footer Bar -->
+    <footer class="w-full border-t border-border-subtle px-3xl py-lg flex flex-col sm:flex-row items-center justify-between gap-md">
+      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+        Free First · No ads · No subscriptions
+      </span>
+      <nav aria-label="Footer links" class="flex items-center gap-md font-body text-body-sm text-text-muted">
+        <a href="#" class="hover:text-text-primary transition-colors duration-state-change"><span data-design-text-token="body-sm">Privacy</span></a>
+        <span aria-hidden="true">·</span>
+        <a href="#" class="hover:text-text-primary transition-colors duration-state-change"><span data-design-text-token="body-sm">Terms</span></a>
+        <span aria-hidden="true">·</span>
+        <a href="#" class="hover:text-text-primary transition-colors duration-state-change"><span data-design-text-token="body-sm">Service Status</span></a>
+        <span aria-hidden="true">·</span>
+        <a href="#" class="hover:text-text-primary transition-colors duration-state-change"><span data-design-text-token="body-sm">Support</span></a>
+      </nav>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      // Language segmented pill toggle
+      const langButtons = document.querySelectorAll('[data-lang]');
+      langButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          langButtons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.classList.toggle('bg-surface-active', active);
+            b.classList.toggle('text-text-primary', active);
+            b.classList.toggle('text-text-muted', !active);
+          });
+        });
+      });
+
+      // Auth mode switcher (Sign In / Create Account)
+      const tabSignIn = document.getElementById('tab-signin');
+      const tabCreate = document.getElementById('tab-create');
+      const authHeading = document.getElementById('auth-heading');
+      const authSubtitle = document.getElementById('auth-subtitle');
+      const authSubmitLabel = document.getElementById('auth-submit-label');
+      const forgotLink = document.getElementById('forgot-link');
+
+      function setAuthMode(mode) {
+        const isSignIn = mode === 'signin';
+        tabSignIn.setAttribute('aria-selected', isSignIn ? 'true' : 'false');
+        tabSignIn.tabIndex = isSignIn ? 0 : -1;
+        tabSignIn.classList.toggle('bg-surface-active', isSignIn);
+        tabSignIn.classList.toggle('text-text-primary', isSignIn);
+        tabSignIn.classList.toggle('text-text-muted', !isSignIn);
+
+        tabCreate.setAttribute('aria-selected', !isSignIn ? 'true' : 'false');
+        tabCreate.tabIndex = !isSignIn ? 0 : -1;
+        tabCreate.classList.toggle('bg-surface-active', !isSignIn);
+        tabCreate.classList.toggle('text-text-primary', !isSignIn);
+        tabCreate.classList.toggle('text-text-muted', isSignIn);
+
+        authHeading.textContent = isSignIn ? 'Welcome back' : 'Create your account';
+        authSubtitle.textContent = isSignIn
+          ? 'Sign in to sync your workspace across devices.'
+          : 'Start with a free account to enable optional cloud sync.';
+        authSubmitLabel.textContent = isSignIn ? 'Sign In' : 'Create Account';
+        forgotLink.classList.toggle('hidden', !isSignIn);
+      }
+
+      tabSignIn.addEventListener('click', () => setAuthMode('signin'));
+      tabCreate.addEventListener('click', () => setAuthMode('create'));
+
+      // Password visibility toggle
+      const toggleBtn = document.getElementById('toggle-password');
+      const passwordInput = document.getElementById('auth-password');
+      const toggleIcon = document.getElementById('toggle-password-icon');
+      toggleBtn.addEventListener('click', () => {
+        const isMasked = passwordInput.type === 'password';
+        passwordInput.type = isMasked ? 'text' : 'password';
+        toggleIcon.textContent = isMasked ? 'visibility_off' : 'visibility';
+        toggleBtn.setAttribute('aria-label', isMasked ? 'Hide password' : 'Show password');
+      });
+    })();
+  </script>
+
+
+</body></html>
