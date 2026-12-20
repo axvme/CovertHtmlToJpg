@@ -1,0 +1,491 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — 08d Admin Storage &amp; Cloud</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="min-h-[1024px] w-full bg-canvas flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Top Header Bar (~52px) -->
+    <header class="min-h-[52px] shrink-0 px-xl bg-surface border-b border-border-subtle flex items-center justify-between gap-lg" aria-label="Admin Dashboard header">
+      <!-- Left: Back to User Workspace + Title + Role Badge -->
+      <div class="flex items-center gap-md min-w-0 flex-wrap">
+        <a href="#" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-sunken border border-border-subtle hover:bg-surface-active text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm">Back to User Workspace</span>
+        </a>
+        <div class="w-px h-4 bg-border-subtle shrink-0" aria-hidden="true"></div>
+        <h1 data-design-text-token="title-sm" class="font-headline text-title-sm text-text-primary shrink-0">
+          Admin Dashboard / Owner Control Center
+        </h1>
+        <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-primary shrink-0">
+          <span class="material-symbols-outlined text-[13px] text-accent-blue" aria-hidden="true">admin_panel_settings</span>
+          <span data-design-text-token="mono-xs">Role: Owner</span>
+        </span>
+      </div>
+
+      <!-- Right: Maintenance Mode Pill + Theme Toggle + Owner Avatar -->
+      <div class="flex items-center gap-md shrink-0">
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-sunken border border-border-subtle">
+          <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-primary">Maintenance Mode: OFF</span>
+        </span>
+        <button type="button" aria-label="Toggle theme" title="Toggle Dark / Light mode" class="w-8 h-8 rounded border border-border-subtle bg-canvas hover:bg-surface-active text-text-muted hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+        </button>
+        <div aria-label="Owner profile AK" class="w-7 h-7 rounded-full bg-surface-active border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary">
+          <span data-design-text-token="label-sm">AK</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Body: Left 12-Area Admin Sidebar + Main Content Area -->
+    <div class="flex-1 flex">
+
+      <!-- Left Vertical Admin Sidebar (12 PRD Admin Areas, Storage & Cloud Active) -->
+      <aside class="w-[240px] shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between px-sm py-md" aria-label="Admin navigation">
+        <div class="flex flex-col gap-md">
+          <!-- Group: Core -->
+          <nav class="flex flex-col gap-0.5" aria-label="Core">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">CORE</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md">Overview</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">smart_toy</span>
+              <span data-design-text-token="label-md">AI Management</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">toggle_on</span>
+              <span data-design-text-token="label-md">Feature Management</span>
+            </button>
+          </nav>
+
+          <!-- Group: Platform -->
+          <nav class="flex flex-col gap-0.5" aria-label="Platform">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">PLATFORM</span>
+            <button type="button" aria-current="page" class="relative w-full flex items-center gap-md px-md py-1.5 rounded bg-surface-active text-text-primary font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-accent-blue" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-accent-blue" aria-hidden="true">cloud_queue</span>
+              <span data-design-text-token="label-md">Storage &amp; Cloud</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dns</span>
+              <span data-design-text-token="label-md">Infrastructure</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">group</span>
+              <span data-design-text-token="label-md">User Management</span>
+            </button>
+          </nav>
+
+          <!-- Group: Governance -->
+          <nav class="flex flex-col gap-0.5" aria-label="Governance">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">GOVERNANCE</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">shield_lock</span>
+              <span data-design-text-token="label-md">Security</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">hub</span>
+              <span data-design-text-token="label-md">Integration</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">build</span>
+              <span data-design-text-token="label-md">System &amp; Maintenance</span>
+            </button>
+          </nav>
+
+          <!-- Group: Insights & Roadmap -->
+          <nav class="flex flex-col gap-0.5" aria-label="Insights and Roadmap">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">INSIGHTS &amp; ROADMAP</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">volunteer_activism</span>
+              <span data-design-text-token="label-md">Community &amp; Donation</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">analytics</span>
+              <span data-design-text-token="label-md">Analytics &amp; Reporting</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">upcoming</span>
+              <span data-design-text-token="label-md">Future Management</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Storage & Cloud Content Area -->
+      <main class="flex-1 min-w-0 px-xl py-lg bg-canvas">
+        <div class="max-w-[980px] mx-auto flex flex-col gap-lg">
+
+          <!-- 1. Header & Quick Actions Row -->
+          <div class="flex flex-wrap items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">
+                Storage &amp; Cloud Management
+              </h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                Configure local-first policies, built-in cloud quotas, individual external storage adapters, sync health, and backups.
+              </p>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <button type="button" class="px-md py-xs rounded-md border border-border-subtle bg-surface hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Run Health Check</span>
+              </button>
+              <button type="button" class="px-md py-xs rounded-md bg-accent-blue-hover hover:bg-accent-blue text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Backup Now</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Storage Health & Quota KPI Strip (4 Compact Metric Cards) -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md" aria-label="Storage health and quota summary">
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Built-in Cloud Usage</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">42% used</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Free-tier safe</span>
+            </div>
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Active Sync Jobs</span>
+              <div class="flex items-center gap-sm">
+                <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">18 healthy</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">0 failed</span>
+            </div>
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">External Adapters</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">4 / 4 operational</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">All endpoints online</span>
+            </div>
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Last Automated Backup</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">Today, 03:00 WIB</span>
+              <div class="flex items-center gap-xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Verified</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Local & Built-in Cloud Policies Card -->
+          <section class="bg-surface border border-border-subtle rounded-lg overflow-hidden" aria-label="Local and built-in cloud policies">
+            <div class="px-lg py-md border-b border-border-subtle flex items-center justify-between gap-md">
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                Local &amp; Built-in Cloud Policies
+              </h3>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Workspace &amp; Sync Governance</span>
+            </div>
+            <div class="divide-y divide-border-subtle">
+              <!-- Policy 1: Local-First Storage -->
+              <div class="px-lg py-md flex items-center justify-between gap-lg">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                    Local-First Storage (Offline Workspace)
+                  </span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                    Notes and encrypted workspace files remain accessible offline at all times.
+                  </span>
+                </div>
+                <span data-design-text-token="mono-xs" class="px-sm py-1 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-status-online shrink-0">
+                  Always ON (Core Architecture)
+                </span>
+              </div>
+
+              <!-- Policy 2: Built-in Cloud Sync -->
+              <div class="px-lg py-md flex items-center justify-between gap-lg">
+                <div class="flex flex-col gap-0.5">
+                  <span id="policy-builtin-sync-label" data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                    Built-in Cloud Sync (E2EE Encrypted)
+                  </span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                    Zero-knowledge encrypted synchronization across enrolled user devices.
+                  </span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-labelledby="policy-builtin-sync-label" data-storage-switch class="relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0">
+                  <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+                </button>
+              </div>
+
+              <!-- Policy 3: Allow User-Initiated External Storage -->
+              <div class="px-lg py-md flex items-center justify-between gap-lg">
+                <div class="flex flex-col gap-0.5">
+                  <span id="policy-external-storage-label" data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                    Allow User-Initiated External Storage
+                  </span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                    Permits users to link personal external cloud drives via OAuth or WebDAV.
+                  </span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-labelledby="policy-external-storage-label" data-storage-switch class="relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0">
+                  <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+                </button>
+              </div>
+
+              <!-- Policy 4: Conflict Resolution Default -->
+              <div class="px-lg py-md flex flex-wrap items-center justify-between gap-lg">
+                <div class="flex flex-col gap-0.5">
+                  <label for="conflict-resolution-default" data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                    Conflict Resolution Default
+                  </label>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                    Default behavior when local and cloud versions diverge offline.
+                  </span>
+                </div>
+                <select id="conflict-resolution-default" class="px-md py-1.5 rounded-md bg-surface-sunken border border-border-subtle text-body-sm text-text-primary focus:border-accent-blue focus:ring-0 min-w-[280px]">
+                  <option selected>Ask User (Manual Merge / Keep Both)</option>
+                  <option>Keep Both (Auto-Rename Copy)</option>
+                  <option>Prefer Local Device Version</option>
+                  <option>Prefer Cloud Version</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. External Storage Providers Table (Each listed individually) -->
+          <section class="bg-surface border border-border-subtle rounded-lg overflow-hidden flex flex-col" aria-label="External storage providers">
+            <div class="px-lg py-md border-b border-border-subtle flex items-center justify-between gap-md">
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                External Storage Providers
+              </h3>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">4 Individual Adapters</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border-subtle bg-surface-sunken">
+                    <th data-design-text-token="mono-xs" class="px-lg py-sm font-mono text-mono-xs uppercase text-text-muted font-medium">Provider</th>
+                    <th data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs uppercase text-text-muted font-medium">Mode Support</th>
+                    <th data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs uppercase text-text-muted font-medium">Adapter Status</th>
+                    <th data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs uppercase text-text-muted font-medium">Sync Health</th>
+                    <th data-design-text-token="mono-xs" class="px-lg py-sm font-mono text-mono-xs uppercase text-text-muted font-medium text-right">Global Switch</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                  <!-- Google Drive -->
+                  <tr class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Google Drive</td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Encrypted Workspace / General Access</td>
+                    <td class="px-md py-sm"><span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-status-online">Operational</span></td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-primary tabular-nums">Healthy (12ms)</td>
+                    <td class="px-lg py-sm text-right">
+                      <button type="button" role="switch" aria-checked="true" aria-label="Toggle Google Drive" data-storage-switch class="relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change">
+                        <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Microsoft OneDrive -->
+                  <tr class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Microsoft OneDrive</td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Encrypted Workspace / General Access</td>
+                    <td class="px-md py-sm"><span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-status-online">Operational</span></td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-primary tabular-nums">Healthy (18ms)</td>
+                    <td class="px-lg py-sm text-right">
+                      <button type="button" role="switch" aria-checked="true" aria-label="Toggle Microsoft OneDrive" data-storage-switch class="relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change">
+                        <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Dropbox -->
+                  <tr class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Dropbox</td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Encrypted Workspace / General Access</td>
+                    <td class="px-md py-sm"><span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-status-online">Operational</span></td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-primary tabular-nums">Healthy (15ms)</td>
+                    <td class="px-lg py-sm text-right">
+                      <button type="button" role="switch" aria-checked="true" aria-label="Toggle Dropbox" data-storage-switch class="relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change">
+                        <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Nextcloud -->
+                  <tr class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Nextcloud</td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Encrypted Workspace / General Access</td>
+                    <td class="px-md py-sm"><span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-status-online">Operational</span></td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-primary tabular-nums">Healthy (22ms)</td>
+                    <td class="px-lg py-sm text-right">
+                      <button type="button" role="switch" aria-checked="true" aria-label="Toggle Nextcloud" data-storage-switch class="relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change">
+                        <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 5. Backup, Recovery & Retention Card -->
+          <section class="bg-surface border border-border-subtle rounded-lg overflow-hidden" aria-label="Backup, recovery and retention">
+            <div class="px-lg py-md border-b border-border-subtle flex items-center justify-between gap-md">
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                Backup, Recovery &amp; Retention
+              </h3>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Snapshot Policy</span>
+            </div>
+            <div class="divide-y divide-border-subtle">
+              <!-- Row 1 -->
+              <div class="px-lg py-md flex flex-wrap items-center justify-between gap-md">
+                <div class="flex items-center gap-md">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">schedule</span>
+                  <div class="flex flex-col gap-0.5">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Automated Backup Schedule</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Daily at 03:00 WIB</span>
+                  </div>
+                </div>
+                <button type="button" class="px-sm py-xs rounded-md border border-border-subtle bg-surface-sunken hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Edit Schedule</span>
+                </button>
+              </div>
+
+              <!-- Row 2 -->
+              <div class="px-lg py-md flex flex-wrap items-center justify-between gap-md">
+                <div class="flex items-center gap-md">
+                  <span class="material-symbols-outlined text-[18px] text-status-online" aria-hidden="true">verified_user</span>
+                  <div class="flex flex-col gap-0.5">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Encryption Verification</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">E2EE metadata verified • Zero-access compliant</span>
+                  </div>
+                </div>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-status-online">Verified</span>
+              </div>
+
+              <!-- Row 3 -->
+              <div class="px-lg py-md flex flex-wrap items-center justify-between gap-md">
+                <div class="flex items-center gap-md">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">history</span>
+                  <div class="flex flex-col gap-0.5">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Retention Policy</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">30 days snapshot history • Recovery drill ready</span>
+                  </div>
+                </div>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">30d</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('[data-storage-switch]').forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          const isChecked = sw.getAttribute('aria-checked') === 'true';
+          const next = !isChecked;
+          sw.setAttribute('aria-checked', String(next));
+          const knob = sw.querySelector('span');
+          if (next) {
+            sw.className = 'relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0';
+            knob.className = 'block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change';
+          } else {
+            sw.className = 'relative inline-flex w-9 h-5 rounded-full bg-surface-sunken border border-border-subtle transition-colors duration-state-change shrink-0';
+            knob.className = 'block w-3 h-3 rounded-full bg-text-muted translate-x-1 mt-0.5 transition-transform duration-state-change';
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

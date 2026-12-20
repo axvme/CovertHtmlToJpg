@@ -1,0 +1,561 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — 06 Settings &amp; BYOK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="min-h-[1024px] w-full bg-canvas flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Top Header Bar (~52px) -->
+    <header class="min-h-[52px] shrink-0 px-xl bg-surface border-b border-border-subtle flex items-center justify-between gap-lg" aria-label="Settings header">
+      <!-- Left: Back to Workspace + Settings Title -->
+      <div class="flex items-center gap-md min-w-0">
+        <a href="#" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-sunken border border-border-subtle hover:bg-surface-active text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm">Back to Workspace</span>
+        </a>
+        <div class="w-px h-4 bg-border-subtle shrink-0" aria-hidden="true"></div>
+        <h1 data-design-text-token="title-sm" class="font-headline text-title-sm text-text-primary shrink-0">
+          Settings
+        </h1>
+      </div>
+
+      <!-- Center: Scope Switcher Toggle Pill -->
+      <div class="p-0.5 rounded-md bg-surface-sunken border border-border-subtle inline-flex items-center gap-0.5" role="group" aria-label="Settings scope">
+        <button type="button" data-scope="local" aria-pressed="false" class="px-md py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">Local</span>
+        </button>
+        <button type="button" data-scope="account" aria-pressed="true" class="px-md py-xs rounded-sm bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">Account</span>
+        </button>
+        <button type="button" data-scope="project" aria-pressed="false" class="px-md py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">Project</span>
+        </button>
+      </div>
+
+      <!-- Right: Theme Toggle + User Avatar -->
+      <div class="flex items-center gap-md shrink-0">
+        <button type="button" aria-label="Toggle theme" title="Toggle Dark / Light mode" class="w-8 h-8 rounded border border-border-subtle bg-canvas hover:bg-surface-active text-text-muted hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+        </button>
+        <div aria-label="User profile AK" class="w-7 h-7 rounded-full bg-surface-active border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary">
+          <span data-design-text-token="label-sm">AK</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Body: Left Settings Sidebar + Main Content Area -->
+    <div class="flex-1 flex">
+
+      <!-- Left Vertical Settings Sidebar (12 PRD Categories) -->
+      <aside class="w-[232px] shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between px-sm py-md" aria-label="Settings categories">
+        <div class="flex flex-col gap-md">
+          <!-- Sidebar Collapse Header -->
+          <div class="px-md flex items-center justify-between">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">CATEGORIES</span>
+            <button type="button" aria-label="Collapse settings sidebar" class="p-0.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+            </button>
+          </div>
+
+          <!-- Group: Preferences -->
+          <nav class="flex flex-col gap-0.5" aria-label="Preferences">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">PREFERENCES</span>
+            <button type="button" data-cat="appearance" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">palette</span>
+              <span data-design-text-token="label-md">Appearance</span>
+            </button>
+            <button type="button" data-cat="language" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">translate</span>
+              <span data-design-text-token="label-md">Language (ID / EN)</span>
+            </button>
+            <button type="button" data-cat="workspace" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">workspaces</span>
+              <span data-design-text-token="label-md">Workspace</span>
+            </button>
+          </nav>
+
+          <!-- Group: Editors -->
+          <nav class="flex flex-col gap-0.5" aria-label="Editors">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">EDITORS</span>
+            <button type="button" data-cat="notepad" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">description</span>
+              <span data-design-text-token="label-md">Notepad</span>
+            </button>
+            <button type="button" data-cat="code-editor" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">code</span>
+              <span data-design-text-token="label-md">Code Editor</span>
+            </button>
+          </nav>
+
+          <!-- Group: Intelligence -->
+          <nav class="flex flex-col gap-0.5" aria-label="Intelligence">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">INTELLIGENCE</span>
+            <button type="button" data-cat="ai" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-md">AI</span>
+            </button>
+            <button type="button" data-cat="byok" aria-current="page" class="relative w-full flex items-center gap-md px-md py-1.5 rounded bg-surface-active text-text-primary font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-accent-blue" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-accent-blue" aria-hidden="true">key</span>
+              <span data-design-text-token="label-md">BYOK</span>
+            </button>
+          </nav>
+
+          <!-- Group: Workflow -->
+          <nav class="flex flex-col gap-0.5" aria-label="Workflow">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">WORKFLOW</span>
+            <button type="button" data-cat="shortcuts" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">keyboard</span>
+              <span data-design-text-token="label-md">Shortcuts</span>
+            </button>
+            <button type="button" data-cat="notifications" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-md">Notifications</span>
+            </button>
+          </nav>
+
+          <!-- Group: Data & Security -->
+          <nav class="flex flex-col gap-0.5" aria-label="Data and Security">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">DATA &amp; SECURITY</span>
+            <button type="button" data-cat="storage-sync" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">cloud_sync</span>
+              <span data-design-text-token="label-md">Storage / Sync</span>
+            </button>
+            <button type="button" data-cat="privacy-security" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">shield_lock</span>
+              <span data-design-text-token="label-md">Privacy / Security</span>
+            </button>
+            <button type="button" data-cat="import-export" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">swap_horiz</span>
+              <span data-design-text-token="label-md">Import / Export</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Settings Content Area (AI & BYOK Active View) -->
+      <main class="flex-1 min-w-0 px-xl py-lg bg-canvas">
+        <div class="max-w-[960px] mx-auto flex flex-col gap-md">
+
+          <!-- Active Section Header -->
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">AI &amp; BYOK</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                Configure personal API keys, routing preferences, and E2EE privacy boundaries.
+              </p>
+            </div>
+            <span data-design-text-token="mono-xs" class="px-sm py-xs rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-muted shrink-0">
+              Scope: Account
+            </span>
+          </div>
+
+          <!-- 1. Built-in AI vs BYOK Separation Banner -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-md" aria-label="AI Mode Separation">
+            <!-- Card A: Built-in AI -->
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">auto_awesome</span>
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">Built-in AI</span>
+                </div>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">
+                  OFF · Owner Controlled
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                Zero automatic paid fallback. Built-in workspace AI stays disabled unless explicitly activated by the owner.
+              </p>
+            </div>
+
+            <!-- Card B: BYOK (Your Keys) -->
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">key</span>
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">BYOK (Your Keys)</span>
+                </div>
+                <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-primary">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">ON · User Scoped</span>
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                Private per account. Encrypted locally and never shared or readable by any workspace Owner or Admin.
+              </p>
+            </div>
+          </section>
+
+          <!-- 2. BYOK Provider Configuration Card -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-label="BYOK Provider Configuration">
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">Provider Configuration</h3>
+                <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-status-online">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Connected</span>
+                </span>
+              </div>
+
+              <!-- Provider Selector Tabs -->
+              <div class="p-0.5 rounded-md bg-surface-sunken border border-border-subtle inline-flex items-center gap-0.5" role="tablist" aria-label="AI Providers">
+                <button type="button" role="tab" data-provider="openai" aria-selected="false" class="px-md py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">OpenAI</span>
+                </button>
+                <button type="button" role="tab" data-provider="gemini" aria-selected="true" class="px-md py-xs rounded-sm bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Gemini</span>
+                </button>
+                <button type="button" role="tab" data-provider="claude" aria-selected="false" class="px-md py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Claude</span>
+                </button>
+                <button type="button" role="tab" data-provider="openrouter" aria-selected="false" class="px-md py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">OpenRouter</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Masked API Key Row -->
+            <div class="flex flex-col gap-xs">
+              <label for="byok-api-key" data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">
+                Gemini API Key (Stored Encrypted)
+              </label>
+              <div class="flex flex-wrap items-center gap-sm">
+                <div class="flex-1 min-w-[260px] flex items-center bg-surface-sunken border border-border-subtle rounded-md px-md py-1.5 gap-sm">
+                  <input id="byok-api-key" type="password" value="AIzaSyB8x4kM9qP2rT7vW1zN6cL3jH5dF8gA9k2" readonly class="w-full bg-transparent border-0 focus:ring-0 p-0 font-mono text-mono-sm text-text-primary" aria-label="Masked API Key">
+                  <button type="button" id="toggle-key-visibility" aria-label="Show or hide API key" class="p-0.5 rounded text-text-muted hover:text-text-primary transition-colors duration-state-change shrink-0">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+                <button type="button" data-design-text-token="label-md" class="px-md py-1.5 rounded bg-accent-blue-hover hover:bg-accent-blue text-text-primary font-label text-label-md transition-colors duration-state-change shrink-0">
+                  Save Key
+                </button>
+                <button type="button" data-design-text-token="label-md" class="px-md py-1.5 rounded bg-surface-active hover:bg-border-subtle border border-border-subtle text-text-primary font-label text-label-md transition-colors duration-state-change shrink-0">
+                  Test Connection
+                </button>
+              </div>
+            </div>
+
+            <!-- Default Model & Routing Preference -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-md items-end">
+              <div class="md:col-span-4 flex flex-col gap-xs">
+                <label for="default-model" data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Default Model</label>
+                <div class="relative">
+                  <select id="default-model" class="w-full bg-surface-sunken border border-border-subtle rounded-md px-md py-1.5 font-mono text-mono-sm text-text-primary focus:ring-1 focus:ring-accent-blue focus:border-accent-blue">
+                    <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+                    <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                    <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="md:col-span-8 flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Routing Preference</span>
+                <div class="p-0.5 rounded-md bg-surface-sunken border border-border-subtle grid grid-cols-4 gap-0.5" role="group" aria-label="Routing preference">
+                  <button type="button" data-routing="free-first" aria-pressed="true" class="px-sm py-1.5 rounded-sm bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm">Free-First</span>
+                  </button>
+                  <button type="button" data-routing="paid-preferred" aria-pressed="false" class="px-sm py-1.5 rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm">Paid Preferred</span>
+                  </button>
+                  <button type="button" data-routing="manual" aria-pressed="false" class="px-sm py-1.5 rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm">Manual</span>
+                  </button>
+                  <button type="button" data-routing="priority-list" aria-pressed="false" class="px-sm py-1.5 rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm">Priority List</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-px bg-border-subtle" aria-hidden="true"></div>
+
+            <!-- Fallback Rules Toggle -->
+            <div class="flex items-center justify-between gap-md">
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                  Allow fallback only to my connected providers
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Never auto-switch to paid tiers or Built-in AI without explicit consent.
+                </span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Allow fallback only to my connected providers" class="w-10 h-5 rounded-full bg-accent-blue p-0.5 flex items-center justify-end transition-colors duration-state-change shrink-0">
+                <span class="w-4 h-4 rounded-full bg-text-primary block"></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 3. E2EE & AI Privacy Boundary Card (Mandatory MVP) -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-sm" aria-label="E2EE and AI Privacy Boundary">
+            <div class="flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">shield_lock</span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">E2EE &amp; AI Privacy Boundary</span>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">Mandatory MVP</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Require explicit approval before sending decrypted E2EE plaintext to any AI provider" class="w-10 h-5 rounded-full bg-accent-blue p-0.5 flex items-center justify-end transition-colors duration-state-change shrink-0">
+                <span class="w-4 h-4 rounded-full bg-text-primary block"></span>
+              </button>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">
+              Require explicit approval before sending decrypted E2EE plaintext to any AI provider.
+            </p>
+            <div class="px-md py-xs rounded-md bg-surface-sunken border border-border-subtle flex items-center gap-sm text-text-muted">
+              <span class="material-symbols-outlined text-[15px] shrink-0" aria-hidden="true">lock</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                Secrets, credentials, and API keys are automatically excluded from AI context.
+              </span>
+            </div>
+          </section>
+
+          <!-- 4. Bottom / Secondary Preview Section -->
+          <section class="flex flex-col gap-md" aria-label="Storage and Recovery Preview">
+            <!-- External Cloud Storage Quick Status -->
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">External Cloud Storage Mode</span>
+                <a href="#" data-design-text-token="label-sm" class="font-label text-label-sm text-accent-blue hover:underline">Manage Storage</a>
+              </div>
+              <div class="divide-y divide-border-subtle">
+                <!-- Google Drive -->
+                <div class="py-xs flex items-center justify-between gap-md">
+                  <span class="inline-flex items-center gap-sm shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Google Drive</span>
+                  </span>
+                  <div class="inline-flex items-center gap-xs shrink-0">
+                    <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-active border border-border-subtle font-mono text-mono-xs text-text-primary">Encrypted Workspace (E2EE)</span>
+                    <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">General File Access (Plaintext risk)</span>
+                  </div>
+                </div>
+                <!-- Microsoft OneDrive -->
+                <div class="py-xs flex items-center justify-between gap-md">
+                  <span class="inline-flex items-center gap-sm shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Microsoft OneDrive</span>
+                  </span>
+                  <div class="inline-flex items-center gap-xs shrink-0">
+                    <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-active border border-border-subtle font-mono text-mono-xs text-text-primary">Encrypted Workspace (E2EE)</span>
+                    <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">General File Access (Plaintext risk)</span>
+                  </div>
+                </div>
+                <!-- Dropbox -->
+                <div class="py-xs flex items-center justify-between gap-md">
+                  <span class="inline-flex items-center gap-sm shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-text-muted/50 shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Dropbox</span>
+                  </span>
+                  <div class="inline-flex items-center gap-xs shrink-0">
+                    <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">Encrypted Workspace (E2EE)</span>
+                    <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">General File Access (Plaintext risk)</span>
+                  </div>
+                </div>
+                <!-- Nextcloud -->
+                <div class="pt-xs flex items-center justify-between gap-md">
+                  <span class="inline-flex items-center gap-sm shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-text-muted/50 shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Nextcloud</span>
+                  </span>
+                  <div class="inline-flex items-center gap-xs shrink-0">
+                    <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">Encrypted Workspace (E2EE)</span>
+                    <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">General File Access (Plaintext risk)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- E2EE Recovery & Device Keys Summary -->
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-md">
+                <div class="flex items-center gap-md">
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">E2EE Recovery &amp; Device Keys</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">
+                    2 verified devices · Recovery phrase backed up
+                  </span>
+                </div>
+                <button type="button" data-design-text-token="label-sm" class="px-md py-xs rounded bg-surface-active hover:bg-border-subtle border border-border-subtle font-label text-label-sm text-text-primary transition-colors duration-state-change shrink-0">
+                  Manage Device Keys
+                </button>
+              </div>
+              <div class="p-sm rounded-md bg-surface-sunken border border-border-subtle flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[16px] text-status-pending shrink-0" aria-hidden="true">warning</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Losing all recovery material may permanently prevent data recovery (no Owner/Admin backdoor).
+                </span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Scope switcher
+      const scopeBtns = document.querySelectorAll('[data-scope]');
+      scopeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          scopeBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.classList.toggle('bg-surface-active', active);
+            b.classList.toggle('text-text-primary', active);
+            b.classList.toggle('text-text-muted', !active);
+          });
+        });
+      });
+
+      // Provider tabs
+      const providerBtns = document.querySelectorAll('[data-provider]');
+      providerBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          providerBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.classList.toggle('bg-surface-active', active);
+            b.classList.toggle('text-text-primary', active);
+            b.classList.toggle('text-text-muted', !active);
+          });
+        });
+      });
+
+      // Routing preference pills
+      const routingBtns = document.querySelectorAll('[data-routing]');
+      routingBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          routingBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.classList.toggle('bg-surface-active', active);
+            b.classList.toggle('text-text-primary', active);
+            b.classList.toggle('text-text-muted', !active);
+          });
+        });
+      });
+
+      // API Key visibility toggle
+      const keyInput = document.getElementById('byok-api-key');
+      const toggleKeyBtn = document.getElementById('toggle-key-visibility');
+      if (keyInput && toggleKeyBtn) {
+        toggleKeyBtn.addEventListener('click', () => {
+          const isHidden = keyInput.type === 'password';
+          keyInput.type = isHidden ? 'text' : 'password';
+          const icon = toggleKeyBtn.querySelector('.material-symbols-outlined');
+          if (icon) icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+        });
+      }
+
+      // Switch toggles
+      const switches = document.querySelectorAll('[role="switch"]');
+      switches.forEach((sw) => {
+        sw.addEventListener('click', () => {
+          const checked = sw.getAttribute('aria-checked') === 'true';
+          sw.setAttribute('aria-checked', checked ? 'false' : 'true');
+          sw.classList.toggle('bg-accent-blue', !checked);
+          sw.classList.toggle('justify-end', !checked);
+          sw.classList.toggle('bg-surface-active', checked);
+          sw.classList.toggle('justify-start', checked);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

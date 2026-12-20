@@ -1,0 +1,530 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — 06c Privacy &amp; E2EE Security</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="min-h-[1024px] w-full bg-canvas flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Top Header Bar (~52px) -->
+    <header class="min-h-[52px] shrink-0 px-xl bg-surface border-b border-border-subtle flex items-center justify-between gap-lg" aria-label="Settings header">
+      <!-- Left: Back to Workspace + Settings Title -->
+      <div class="flex items-center gap-md min-w-0">
+        <a href="#" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-sunken border border-border-subtle hover:bg-surface-active text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm">Back to Workspace</span>
+        </a>
+        <div class="w-px h-4 bg-border-subtle shrink-0" aria-hidden="true"></div>
+        <h1 data-design-text-token="title-sm" class="font-headline text-title-sm text-text-primary shrink-0">
+          Settings
+        </h1>
+      </div>
+
+      <!-- Center: Scope Switcher Toggle Pill -->
+      <div class="p-0.5 rounded-md bg-surface-sunken border border-border-subtle inline-flex items-center gap-0.5" role="group" aria-label="Settings scope">
+        <button type="button" data-scope="local" aria-pressed="false" class="px-md py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">Local</span>
+        </button>
+        <button type="button" data-scope="account" aria-pressed="true" class="px-md py-xs rounded-sm bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">Account</span>
+        </button>
+        <button type="button" data-scope="project" aria-pressed="false" class="px-md py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">Project</span>
+        </button>
+      </div>
+
+      <!-- Right: Theme Toggle + User Avatar -->
+      <div class="flex items-center gap-md shrink-0">
+        <button type="button" aria-label="Toggle theme" title="Toggle Dark / Light mode" class="w-8 h-8 rounded border border-border-subtle bg-canvas hover:bg-surface-active text-text-muted hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+        </button>
+        <div aria-label="User profile AK" class="w-7 h-7 rounded-full bg-surface-active border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary">
+          <span data-design-text-token="label-sm">AK</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Body: Left Settings Sidebar + Main Content Area -->
+    <div class="flex-1 flex">
+
+      <!-- Left Vertical Settings Sidebar (12 PRD Categories) -->
+      <aside class="w-[232px] shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between px-sm py-md" aria-label="Settings categories">
+        <div class="flex flex-col gap-md">
+          <!-- Sidebar Collapse Header -->
+          <div class="px-md flex items-center justify-between">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">CATEGORIES</span>
+            <button type="button" aria-label="Collapse settings sidebar" class="p-0.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+            </button>
+          </div>
+
+          <!-- Group: Preferences -->
+          <nav class="flex flex-col gap-0.5" aria-label="Preferences">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">PREFERENCES</span>
+            <button type="button" data-cat="appearance" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">palette</span>
+              <span data-design-text-token="label-md">Appearance</span>
+            </button>
+            <button type="button" data-cat="language" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">translate</span>
+              <span data-design-text-token="label-md">Language (ID / EN)</span>
+            </button>
+            <button type="button" data-cat="workspace" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">workspaces</span>
+              <span data-design-text-token="label-md">Workspace</span>
+            </button>
+          </nav>
+
+          <!-- Group: Editors -->
+          <nav class="flex flex-col gap-0.5" aria-label="Editors">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">EDITORS</span>
+            <button type="button" data-cat="notepad" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">description</span>
+              <span data-design-text-token="label-md">Notepad</span>
+            </button>
+            <button type="button" data-cat="code-editor" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">code</span>
+              <span data-design-text-token="label-md">Code Editor</span>
+            </button>
+          </nav>
+
+          <!-- Group: Intelligence -->
+          <nav class="flex flex-col gap-0.5" aria-label="Intelligence">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">INTELLIGENCE</span>
+            <button type="button" data-cat="ai" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-md">AI</span>
+            </button>
+            <button type="button" data-cat="byok" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">key</span>
+              <span data-design-text-token="label-md">BYOK</span>
+            </button>
+          </nav>
+
+          <!-- Group: Workflow -->
+          <nav class="flex flex-col gap-0.5" aria-label="Workflow">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">WORKFLOW</span>
+            <button type="button" data-cat="shortcuts" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">keyboard</span>
+              <span data-design-text-token="label-md">Shortcuts</span>
+            </button>
+            <button type="button" data-cat="notifications" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-md">Notifications</span>
+            </button>
+          </nav>
+
+          <!-- Group: Data & Security -->
+          <nav class="flex flex-col gap-0.5" aria-label="Data and Security">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">DATA &amp; SECURITY</span>
+            <button type="button" data-cat="storage-sync" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">cloud_sync</span>
+              <span data-design-text-token="label-md">Storage / Sync</span>
+            </button>
+            <button type="button" data-cat="privacy-security" aria-current="page" class="relative w-full flex items-center gap-md px-md py-1.5 rounded bg-surface-active text-text-primary font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-accent-blue" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-accent-blue" aria-hidden="true">shield_lock</span>
+              <span data-design-text-token="label-md">Privacy / Security</span>
+            </button>
+            <button type="button" data-cat="import-export" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">swap_horiz</span>
+              <span data-design-text-token="label-md">Import / Export</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Settings Content Area (Privacy & E2EE Security Active View) -->
+      <main class="flex-1 min-w-0 px-xl py-lg bg-canvas">
+        <div class="max-w-[960px] mx-auto flex flex-col gap-lg">
+
+          <!-- 1. Header -->
+          <div class="flex flex-wrap items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">
+                Privacy &amp; E2EE Security
+              </h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                Manage end-to-end encryption keys, trusted devices, AI privacy boundaries, and account security.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-surface border border-border-subtle shrink-0">
+              <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-primary">Zero-Knowledge E2EE Active</span>
+            </span>
+          </div>
+
+          <!-- 2. E2EE Key Lifecycle & Recovery (Mandatory MVP - PRD Section 25) -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-labelledby="e2ee-lifecycle-heading">
+            <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-border-subtle">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">vpn_key</span>
+                <h3 id="e2ee-lifecycle-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                  E2EE Key Lifecycle &amp; Recovery
+                </h3>
+              </div>
+              <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle">
+                <span class="w-1.5 h-1.5 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-primary">
+                  Multi-Device Enrollment: Active (2 trusted devices)
+                </span>
+              </span>
+            </div>
+
+            <!-- Backup Recovery Kit Row -->
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                  Recovery Phrase &amp; Key Backup
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Store your 12-word recovery phrase or offline key kit in a password manager or physical safe.
+                </span>
+              </div>
+              <div class="flex items-center gap-sm flex-wrap shrink-0">
+                <button type="button" id="download-recovery-btn" class="inline-flex items-center gap-xs px-md py-xs rounded-md border border-border-subtle bg-surface-sunken hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+                  <span data-design-text-token="label-sm">Download Recovery Kit (.txt)</span>
+                </button>
+                <button type="button" id="toggle-phrase-btn" aria-expanded="false" aria-controls="recovery-phrase-box" class="inline-flex items-center gap-xs px-md py-xs rounded-md bg-accent-blue-hover hover:bg-accent-blue text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">visibility</span>
+                  <span id="toggle-phrase-label" data-design-text-token="label-sm">Show Recovery Phrase</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Expandable Recovery Phrase Preview -->
+            <div id="recovery-phrase-box" hidden class="p-md rounded-md bg-surface-sunken border border-border-subtle flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">24-Byte Root Key Mnemonic</span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Never share this phrase</span>
+              </div>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary select-all">
+                amber · orbit · cedar · signal · frost · harbor · prism · lantern · quartz · summit · drift · anchor
+              </p>
+            </div>
+
+            <!-- Critical Warning Badge -->
+            <div class="px-md py-sm rounded-md bg-status-pending/10 border border-status-pending/40 flex items-start gap-sm" role="note">
+              <span class="material-symbols-outlined text-[18px] text-status-pending shrink-0 mt-0.5" aria-hidden="true">warning</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">
+                <span class="font-medium text-status-pending">Crucial:</span> Losing all recovery material will permanently prevent data recovery. There is NO Owner/Admin backdoor or password reset for client-side encrypted content.
+              </p>
+            </div>
+          </section>
+
+          <!-- 3. Trusted Devices & Revocation (PRD 12.1 & 25) -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-labelledby="trusted-devices-heading">
+            <div class="flex items-center justify-between gap-md pb-md border-b border-border-subtle">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">devices</span>
+                <h3 id="trusted-devices-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                  Trusted Devices &amp; Revocation
+                </h3>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">2 enrolled</span>
+            </div>
+
+            <!-- Device List -->
+            <div class="divide-y divide-border-subtle border border-border-subtle rounded-md bg-surface-sunken overflow-hidden">
+              <!-- Device 1: This Device -->
+              <div class="px-md py-sm flex flex-wrap items-center justify-between gap-md">
+                <div class="flex items-center gap-md min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-accent-blue shrink-0" aria-hidden="true">tablet_mac</span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                      This Device — Safari on iPadOS (Semarang, Indonesia)
+                    </span>
+                    <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+                      Enrolled Nov 14 · Hardware Key Verified
+                    </span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-surface border border-border-subtle shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-primary">Active Now</span>
+                </span>
+              </div>
+
+              <!-- Device 2: Desktop -->
+              <div id="device-macos-row" class="px-md py-sm flex flex-wrap items-center justify-between gap-md">
+                <div class="flex items-center gap-md min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted shrink-0" aria-hidden="true">laptop_mac</span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                      Desktop — Chrome on macOS (Jakarta, Indonesia)
+                    </span>
+                    <span id="device-macos-status" data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+                      Last active 2 hours ago
+                    </span>
+                  </div>
+                </div>
+                <button type="button" id="revoke-device-btn" class="px-md py-xs rounded-md border border-border-subtle bg-surface hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+                  <span data-design-text-token="label-sm">Revoke Access</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Identity Key Rotation Row -->
+            <div class="px-md py-sm rounded-md bg-surface-sunken border border-border-subtle flex flex-wrap items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[16px] text-status-online shrink-0" aria-hidden="true">autorenew</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Identity Key Rotation</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                Automatic rotation active. Next scheduled rotation on next revocation.
+              </span>
+            </div>
+          </section>
+
+          <!-- 4. AI Privacy Boundary & Secrets Redaction (PRD 12.4 & 25) -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-labelledby="ai-privacy-heading">
+            <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-border-subtle">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">shield_lock</span>
+                <h3 id="ai-privacy-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                  AI Privacy Boundary &amp; Secrets Redaction
+                </h3>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Zero-Trust Context</span>
+            </div>
+
+            <!-- Toggle 1: Explicit AI Authorization -->
+            <div class="flex items-center justify-between gap-lg">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span id="toggle-ai-auth-label" data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                  Explicit AI Authorization
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Require manual approval before sending decrypted E2EE content to any AI provider
+                </span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-labelledby="toggle-ai-auth-label" data-switch class="relative w-10 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0">
+                <span class="block w-3.5 h-3.5 rounded-full bg-text-primary translate-x-5 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <div class="h-px bg-border-subtle" aria-hidden="true"></div>
+
+            <!-- Toggle 2: Automatic Secrets Redaction -->
+            <div class="flex items-center justify-between gap-lg">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span id="toggle-secrets-label" data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                  Automatic Secrets Redaction
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Exclude API keys, tokens, and credentials from AI context
+                </span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-labelledby="toggle-secrets-label" data-switch class="relative w-10 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0">
+                <span class="block w-3.5 h-3.5 rounded-full bg-text-primary translate-x-5 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <!-- Context Minimization Badge -->
+            <div class="px-md py-sm rounded-md bg-surface-sunken border border-border-subtle flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[16px] text-status-online shrink-0" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">
+                Context Minimization Active — AI only receives explicit context selection, never the full workspace.
+              </span>
+            </div>
+          </section>
+
+          <!-- 5. Account Security & Deletion (PRD 11.4) -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-labelledby="account-security-heading">
+            <div class="flex items-center gap-sm pb-md border-b border-border-subtle">
+              <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">manage_accounts</span>
+              <h3 id="account-security-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                Account Security &amp; Deletion
+              </h3>
+            </div>
+
+            <!-- Session Management Row -->
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Active Sessions</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Inspect or sign out of authenticated Cloud Note sessions across devices.
+                </span>
+              </div>
+              <button type="button" class="px-md py-xs rounded-md border border-border-subtle bg-surface-sunken hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-sm">View Active Sessions (2 active)</span>
+              </button>
+            </div>
+
+            <div class="h-px bg-border-subtle" aria-hidden="true"></div>
+
+            <!-- Portability Row -->
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                  Export All My Data (No Lock-In)
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Download your complete decrypted notes, markdown files, and metadata archive.
+                </span>
+              </div>
+              <button type="button" class="px-md py-xs rounded-md border border-border-subtle bg-surface-sunken hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-sm">Request Full Data Export (JSON/ZIP)</span>
+              </button>
+            </div>
+
+            <!-- Danger Zone Card -->
+            <div class="mt-xs p-md rounded-md border border-status-conflict/40 bg-status-conflict/5 flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs min-w-0 max-w-[660px]">
+                <div class="flex items-center gap-xs">
+                  <span class="material-symbols-outlined text-[16px] text-status-conflict shrink-0" aria-hidden="true">delete_forever</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                    Delete Account Permanently
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Requires re-authentication. This deletes your encrypted cloud backup. Does NOT delete files on your connected external cloud storage (Google Drive, OneDrive, Dropbox, Nextcloud).
+                </p>
+              </div>
+              <button type="button" class="px-md py-xs rounded-md border border-status-conflict/60 bg-status-conflict/15 hover:bg-status-conflict/25 text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-sm">Delete Account...</span>
+              </button>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const phraseBtn = document.getElementById('toggle-phrase-btn');
+      const phraseLabel = document.getElementById('toggle-phrase-label');
+      const phraseBox = document.getElementById('recovery-phrase-box');
+
+      phraseBtn.addEventListener('click', function () {
+        const expanded = phraseBtn.getAttribute('aria-expanded') === 'true';
+        phraseBtn.setAttribute('aria-expanded', String(!expanded));
+        phraseBox.hidden = expanded;
+        phraseLabel.textContent = expanded ? 'Show Recovery Phrase' : 'Hide Recovery Phrase';
+      });
+
+      const revokeBtn = document.getElementById('revoke-device-btn');
+      const macosStatus = document.getElementById('device-macos-status');
+      revokeBtn.addEventListener('click', function () {
+        macosStatus.textContent = 'Access revoked · Identity key rotation queued';
+        macosStatus.className = 'font-mono text-mono-xs text-status-pending';
+        revokeBtn.disabled = true;
+        revokeBtn.textContent = 'Revoked';
+        revokeBtn.className = 'px-md py-xs rounded-md border border-border-subtle bg-surface-sunken text-text-muted font-label text-label-sm cursor-default shrink-0';
+      });
+
+      document.querySelectorAll('[data-switch]').forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          const checked = sw.getAttribute('aria-checked') === 'true';
+          const next = !checked;
+          sw.setAttribute('aria-checked', String(next));
+          const knob = sw.querySelector('span');
+          sw.className = next
+            ? 'relative w-10 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0'
+            : 'relative w-10 h-5 rounded-full bg-surface-sunken border border-border-subtle transition-colors duration-state-change shrink-0';
+          knob.className = next
+            ? 'block w-3.5 h-3.5 rounded-full bg-text-primary translate-x-5 transition-transform duration-state-change'
+            : 'block w-3.5 h-3.5 rounded-full bg-text-muted translate-x-1 transition-transform duration-state-change';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

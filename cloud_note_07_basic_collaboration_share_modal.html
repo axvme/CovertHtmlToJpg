@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — 07 Basic Collaboration / Share Modal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="relative min-h-[1024px] w-full bg-canvas flex items-center justify-center p-xl overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Dimmed & Slightly Blurred Background: 04 Split View Workspace -->
+    <div class="fixed inset-0 pointer-events-none select-none overflow-hidden opacity-45 blur-[2px]" aria-hidden="true">
+      <div class="min-h-[1024px] w-full bg-canvas flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <!-- Collapsed Left Icon Rail -->
+        <aside class="w-12 shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between items-center py-md">
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-7 h-7 rounded bg-accent-blue"></div>
+            <div class="w-7 h-7 rounded bg-surface-active"></div>
+            <div class="w-7 h-7 rounded"></div>
+            <div class="w-7 h-7 rounded"></div>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-7 h-7 rounded"></div>
+            <div class="w-7 h-7 rounded"></div>
+          </div>
+        </aside>
+
+        <!-- Main Split View Area -->
+        <div class="flex-1 min-w-0 flex flex-col">
+          <!-- Top Bar -->
+          <header class="min-h-[48px] px-lg bg-surface border-b border-border-subtle flex items-center justify-between">
+            <div class="flex items-center gap-md">
+              <span class="font-mono text-mono-sm text-text-primary">release-checklist.md</span>
+              <span class="px-sm py-0.5 rounded bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">E2EE Synced</span>
+            </div>
+            <div class="flex items-center gap-sm">
+              <span class="px-md py-xs rounded bg-surface-sunken border border-border-subtle font-label text-label-sm text-text-primary">Share</span>
+              <span class="px-md py-xs rounded bg-surface-active font-label text-label-sm text-text-primary">AI Drawer</span>
+            </div>
+          </header>
+
+          <!-- Split Panes -->
+          <div class="flex-1 grid grid-cols-2 divide-x divide-border-subtle">
+            <div class="p-xl flex flex-col gap-md">
+              <div class="font-headline text-headline-md text-text-primary">Pre-Release Verification (v2.4.0)</div>
+              <div class="font-body text-body-sm text-text-muted">Checklist for E2EE key rotation, offline queue flush, and BYOK timeout verification.</div>
+              <div class="h-32 rounded-md bg-surface border border-border-subtle"></div>
+              <div class="h-48 rounded-md bg-surface border border-border-subtle"></div>
+            </div>
+            <div class="p-xl bg-surface-sunken font-mono text-mono-sm flex flex-col gap-sm">
+              <div class="text-text-muted">syncEngine.ts — TypeScript</div>
+              <div class="h-64 rounded-md bg-canvas border border-border-subtle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backdrop Scrim -->
+    <div class="fixed inset-0 bg-canvas/75 pointer-events-none" aria-hidden="true"></div>
+
+    <!-- 2. Centered Elevated Share Modal (max-w-[640px]) -->
+    <div role="dialog" aria-modal="true" aria-labelledby="share-modal-title" aria-describedby="share-modal-subtitle" class="relative z-10 w-full max-w-[640px] bg-surface border border-border-subtle rounded-lg shadow-2xl overflow-hidden flex flex-col">
+
+      <!-- Modal Header -->
+      <header class="px-xl py-lg border-b border-border-subtle bg-surface flex items-start justify-between gap-lg">
+        <div class="flex flex-col gap-sm min-w-0">
+          <!-- Subtle Lock Icon + Badge -->
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-primary">
+              <span class="material-symbols-outlined text-[13px] text-status-online" aria-hidden="true">lock</span>
+              <span data-design-text-token="mono-xs">Private • E2EE Shared</span>
+            </span>
+          </div>
+
+          <!-- Title & Subtitle -->
+          <div class="flex flex-col gap-xs">
+            <h1 id="share-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">
+              Share — <span class="font-mono">release-checklist.md</span>
+            </h1>
+            <p id="share-modal-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+              Invite collaborators with role-based access. Default sharing is restricted (no public link).
+            </p>
+          </div>
+        </div>
+
+        <!-- Close (X) Button -->
+        <button type="button" id="close-share-btn" aria-label="Close share dialog" class="w-8 h-8 shrink-0 rounded-md border border-border-subtle bg-surface-sunken hover:bg-surface-active text-text-muted hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Modal Body -->
+      <div class="px-xl py-lg flex flex-col gap-lg bg-surface">
+
+        <!-- 1. Invite Form Row -->
+        <form id="invite-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-sm" aria-label="Invite collaborator">
+          <label for="collaborator-email" class="sr-only">Collaborator email address</label>
+          <input id="collaborator-email" type="email" placeholder="Enter collaborator email address..." class="flex-1 min-w-0 px-md py-xs rounded-md bg-surface-sunken border border-border-subtle text-body-sm text-text-primary placeholder:text-text-muted focus:border-accent-blue focus:ring-0">
+          <div class="flex items-center gap-sm shrink-0">
+            <label for="collaborator-role" class="sr-only">Collaborator role</label>
+            <select id="collaborator-role" class="px-md py-xs pr-8 rounded-md bg-surface-sunken border border-border-subtle text-label-sm text-text-primary focus:border-accent-blue focus:ring-0">
+              <option value="Viewer">Viewer</option>
+              <option value="Editor">Editor</option>
+            </select>
+            <button type="submit" class="px-md py-xs rounded-md bg-accent-blue-hover hover:bg-accent-blue text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-sm">Send Invite</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 2. Members & Invitations List -->
+        <section class="flex flex-col gap-xs" aria-labelledby="members-list-heading">
+          <div class="flex items-center justify-between">
+            <h2 id="members-list-heading" data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">
+              MEMBERS &amp; INVITATIONS (5)
+            </h2>
+            <span id="share-feedback" data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+              Restricted · Invite-only
+            </span>
+          </div>
+
+          <div id="members-list" class="divide-y divide-border-subtle border border-border-subtle rounded-md bg-surface-sunken overflow-hidden">
+
+            <!-- Row 1: Owner -->
+            <div class="px-md py-sm flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <div class="w-7 h-7 rounded-full bg-surface-active border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary shrink-0" aria-hidden="true">
+                  AK
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary truncate">
+                    You (owner@cloudnote.app)
+                  </span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+                    Key custodian · Primary device enrolled
+                  </span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-primary shrink-0">
+                Owner
+              </span>
+            </div>
+
+            <!-- Row 2: Budi Santoso (Accepted) -->
+            <div class="px-md py-sm flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex items-center gap-md min-w-0">
+                <div class="w-7 h-7 rounded-full bg-surface border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary shrink-0" aria-hidden="true">
+                  BS
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex items-center gap-sm flex-wrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">
+                      Budi Santoso
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-surface border border-border-subtle">
+                      <span class="w-1.5 h-1.5 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-primary">Accepted</span>
+                    </span>
+                  </div>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+                    budi@example.com
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-center gap-sm shrink-0">
+                <select aria-label="Role for Budi Santoso" class="px-sm py-1 pr-7 rounded bg-surface border border-border-subtle text-label-sm text-text-primary focus:border-accent-blue focus:ring-0">
+                  <option value="Editor" selected>Editor</option>
+                  <option value="Viewer">Viewer</option>
+                </select>
+                <button type="button" data-revoke="Budi Santoso" class="px-sm py-1 rounded border border-border-subtle bg-surface hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Revoke</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 3: Siti Rahma (Pending) -->
+            <div class="px-md py-sm flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex items-center gap-md min-w-0">
+                <div class="w-7 h-7 rounded-full bg-surface border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary shrink-0" aria-hidden="true">
+                  SR
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex items-center gap-sm flex-wrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">
+                      Siti Rahma
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-surface border border-border-subtle">
+                      <span class="w-1.5 h-1.5 rounded-full bg-status-pending shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-primary">Pending</span>
+                    </span>
+                  </div>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+                    siti@example.com
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-center gap-sm shrink-0">
+                <select aria-label="Role for Siti Rahma" class="px-sm py-1 pr-7 rounded bg-surface border border-border-subtle text-label-sm text-text-primary focus:border-accent-blue focus:ring-0">
+                  <option value="Viewer" selected>Viewer</option>
+                  <option value="Editor">Editor</option>
+                </select>
+                <button type="button" data-revoke="Siti Rahma" class="px-sm py-1 rounded border border-border-subtle bg-surface hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Revoke</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 4: Andi Wijaya (Revoked) -->
+            <div class="px-md py-sm flex flex-wrap items-center justify-between gap-sm bg-canvas/40">
+              <div class="flex items-center gap-md min-w-0">
+                <div class="w-7 h-7 rounded-full bg-surface border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-muted shrink-0" aria-hidden="true">
+                  AW
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex items-center gap-sm flex-wrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">
+                      Andi Wijaya
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-muted">
+                      Revoked
+                    </span>
+                  </div>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+                    andi@example.com
+                  </span>
+                </div>
+              </div>
+              <button type="button" data-reinvite="Andi Wijaya" class="font-label text-label-sm text-code-keyword hover:underline shrink-0">
+                <span data-design-text-token="label-sm">Re-invite</span>
+              </button>
+            </div>
+
+            <!-- Row 5: Rina Putri (Expired) -->
+            <div class="px-md py-sm flex flex-wrap items-center justify-between gap-sm bg-canvas/40">
+              <div class="flex items-center gap-md min-w-0">
+                <div class="w-7 h-7 rounded-full bg-surface border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-muted shrink-0" aria-hidden="true">
+                  RP
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex items-center gap-sm flex-wrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">
+                      Rina Putri
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-muted">
+                      Expired
+                    </span>
+                  </div>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+                    rina@example.com
+                  </span>
+                </div>
+              </div>
+              <button type="button" data-resend="Rina Putri" class="font-label text-label-sm text-code-keyword hover:underline shrink-0">
+                <span data-design-text-token="label-sm">Resend</span>
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- 3. E2EE Key Wrapping & BYOK Isolation Notice -->
+        <div class="p-md rounded-md bg-surface-sunken border border-border-subtle flex items-start gap-md" role="note" aria-label="E2EE key wrapping and BYOK isolation notice">
+          <span class="material-symbols-outlined text-[18px] text-status-online shrink-0 mt-0.5" aria-hidden="true">shield_lock</span>
+          <ul class="flex flex-col gap-xs font-body text-body-sm text-text-muted list-disc pl-md">
+            <li data-design-text-token="body-sm">
+              <span class="text-text-primary font-medium">End-to-End Encrypted:</span> Content key is wrapped individually for each authorized collaborator (server sees encrypted envelopes only).
+            </li>
+            <li data-design-text-token="body-sm">
+              <span class="text-text-primary font-medium">BYOK stays private:</span> Your personal AI API keys are never shared through collaboration.
+            </li>
+            <li data-design-text-token="body-sm">
+              Revocation rotates the content key for future updates, but previously downloaded or decrypted copies cannot be remotely deleted.
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <footer class="px-xl py-md border-t border-border-subtle bg-surface-sunken flex items-center justify-between gap-md">
+        <button type="button" class="font-label text-label-sm text-text-muted hover:text-text-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">Manage Access Policy</span>
+        </button>
+        <button type="button" id="done-share-btn" class="px-lg py-xs rounded-md bg-accent-blue-hover hover:bg-accent-blue text-text-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Done</span>
+        </button>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('invite-form');
+      const emailInput = document.getElementById('collaborator-email');
+      const roleSelect = document.getElementById('collaborator-role');
+      const feedback = document.getElementById('share-feedback');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        if (!email) {
+          feedback.textContent = 'Enter an email address to send an encrypted invite';
+          feedback.className = 'font-mono text-mono-xs text-status-pending';
+          return;
+        }
+        feedback.textContent = 'Invite sent to ' + email + ' (' + roleSelect.value + ') · Key envelope wrapped';
+        feedback.className = 'font-mono text-mono-xs text-status-online';
+        emailInput.value = '';
+      });
+
+      document.querySelectorAll('[data-revoke]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          feedback.textContent = 'Revoked ' + btn.getAttribute('data-revoke') + ' · Content key rotation queued';
+          feedback.className = 'font-mono text-mono-xs text-status-pending';
+        });
+      });
+
+      document.querySelectorAll('[data-reinvite], [data-resend]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const name = btn.getAttribute('data-reinvite') || btn.getAttribute('data-resend');
+          feedback.textContent = 'New encrypted invite sent to ' + name;
+          feedback.className = 'font-mono text-mono-xs text-status-online';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

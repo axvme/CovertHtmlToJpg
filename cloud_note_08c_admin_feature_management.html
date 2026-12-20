@@ -1,0 +1,755 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — 08c Admin Feature Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="min-h-[1024px] w-full bg-canvas flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Top Header Bar (~52px) -->
+    <header class="min-h-[52px] shrink-0 px-xl bg-surface border-b border-border-subtle flex items-center justify-between gap-lg" aria-label="Admin Dashboard header">
+      <!-- Left: Back to User Workspace + Title + Role Badge -->
+      <div class="flex items-center gap-md min-w-0 flex-wrap">
+        <a href="#" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-sunken border border-border-subtle hover:bg-surface-active text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm">Back to User Workspace</span>
+        </a>
+        <div class="w-px h-4 bg-border-subtle shrink-0" aria-hidden="true"></div>
+        <h1 data-design-text-token="title-sm" class="font-headline text-title-sm text-text-primary shrink-0">
+          Admin Dashboard / Owner Control Center
+        </h1>
+        <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-primary shrink-0">
+          <span class="material-symbols-outlined text-[13px] text-accent-blue" aria-hidden="true">admin_panel_settings</span>
+          <span data-design-text-token="mono-xs">Role: Owner</span>
+        </span>
+      </div>
+
+      <!-- Right: Maintenance Mode Pill + Theme Toggle + Owner Avatar -->
+      <div class="flex items-center gap-md shrink-0">
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-sunken border border-border-subtle">
+          <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-primary">Maintenance Mode: OFF</span>
+        </span>
+        <button type="button" aria-label="Toggle theme" title="Toggle Dark / Light mode" class="w-8 h-8 rounded border border-border-subtle bg-canvas hover:bg-surface-active text-text-muted hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+        </button>
+        <div aria-label="Owner profile AK" class="w-7 h-7 rounded-full bg-surface-active border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary">
+          <span data-design-text-token="label-sm">AK</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Body: Left 12-Area Admin Sidebar + Main Content Area -->
+    <div class="flex-1 flex">
+
+      <!-- Left Vertical Admin Sidebar (12 PRD Admin Areas, Feature Management Active) -->
+      <aside class="w-[240px] shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between px-sm py-md" aria-label="Admin navigation">
+        <div class="flex flex-col gap-md">
+          <!-- Group: Core -->
+          <nav class="flex flex-col gap-0.5" aria-label="Core">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">CORE</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md">Overview</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">smart_toy</span>
+              <span data-design-text-token="label-md">AI Management</span>
+            </button>
+            <button type="button" aria-current="page" class="relative w-full flex items-center gap-md px-md py-1.5 rounded bg-surface-active text-text-primary font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-accent-blue" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-accent-blue" aria-hidden="true">toggle_on</span>
+              <span data-design-text-token="label-md">Feature Management</span>
+            </button>
+          </nav>
+
+          <!-- Group: Platform -->
+          <nav class="flex flex-col gap-0.5" aria-label="Platform">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">PLATFORM</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">cloud_queue</span>
+              <span data-design-text-token="label-md">Storage &amp; Cloud</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dns</span>
+              <span data-design-text-token="label-md">Infrastructure</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">group</span>
+              <span data-design-text-token="label-md">User Management</span>
+            </button>
+          </nav>
+
+          <!-- Group: Governance -->
+          <nav class="flex flex-col gap-0.5" aria-label="Governance">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">GOVERNANCE</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">shield_lock</span>
+              <span data-design-text-token="label-md">Security</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">hub</span>
+              <span data-design-text-token="label-md">Integration</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">build</span>
+              <span data-design-text-token="label-md">System &amp; Maintenance</span>
+            </button>
+          </nav>
+
+          <!-- Group: Insights & Roadmap -->
+          <nav class="flex flex-col gap-0.5" aria-label="Insights and Roadmap">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">INSIGHTS &amp; ROADMAP</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">volunteer_activism</span>
+              <span data-design-text-token="label-md">Community &amp; Donation</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">analytics</span>
+              <span data-design-text-token="label-md">Analytics &amp; Reporting</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">upcoming</span>
+              <span data-design-text-token="label-md">Future Management</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Feature Management Content Area -->
+      <main class="flex-1 min-w-0 px-xl py-lg bg-canvas">
+        <div class="max-w-[980px] mx-auto flex flex-col gap-lg">
+
+          <!-- 1. Header & Quick Actions Row -->
+          <div class="flex flex-wrap items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">
+                Feature Management &amp; Rollout Controls
+              </h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                Manage global feature flags, staged rollouts, maintenance locks, and beta/experimental status.
+              </p>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <button type="button" class="px-md py-xs rounded-md bg-accent-blue-hover hover:bg-accent-blue text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">+ New Feature Flag</span>
+              </button>
+              <button type="button" class="px-md py-xs rounded-md border border-border-subtle bg-surface hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Audit Log →</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Summary KPI Strip (4 Compact Metric Cards) -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md" aria-label="Feature flag summary">
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Total Flags</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">15 configured</span>
+            </div>
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Active (GA)</span>
+              <div class="flex items-center gap-sm">
+                <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">11 enabled globally</span>
+              </div>
+            </div>
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Beta / Experimental</span>
+              <div class="flex items-center gap-sm">
+                <span class="w-2 h-2 rounded-full bg-status-pending shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">3 testing</span>
+              </div>
+            </div>
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Maintenance Locked</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">1 disabled</span>
+            </div>
+          </section>
+
+          <!-- 3. Global Feature Flags & Rollout Table -->
+          <section class="bg-surface border border-border-subtle rounded-lg overflow-hidden flex flex-col" aria-label="Global feature flags and rollout table">
+            <!-- Toolbar: Search + Filter Pills -->
+            <div class="px-lg py-md border-b border-border-subtle flex flex-wrap items-center justify-between gap-md">
+              <div class="relative flex-1 min-w-[220px] max-w-[320px]">
+                <span class="material-symbols-outlined text-[16px] text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <label for="flag-search" class="sr-only">Search feature flags</label>
+                <input id="flag-search" type="text" placeholder="Filter feature flags..." class="w-full pl-9 pr-md py-1.5 rounded-md bg-surface-sunken border border-border-subtle text-body-sm text-text-primary placeholder:text-text-muted focus:border-accent-blue focus:ring-0">
+              </div>
+
+              <div class="p-0.5 rounded-md bg-surface-sunken border border-border-subtle inline-flex items-center gap-0.5 flex-wrap" role="group" aria-label="Filter flags by stage">
+                <button type="button" data-filter="all" aria-pressed="true" class="px-md py-1 rounded-sm bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">All</button>
+                <button type="button" data-filter="stable" aria-pressed="false" class="px-md py-1 rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">Stable</button>
+                <button type="button" data-filter="beta" aria-pressed="false" class="px-md py-1 rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">Beta</button>
+                <button type="button" data-filter="experimental" aria-pressed="false" class="px-md py-1 rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">Experimental</button>
+                <button type="button" data-filter="disabled" aria-pressed="false" class="px-md py-1 rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">Disabled</button>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border-subtle bg-surface-sunken">
+                    <th data-design-text-token="mono-xs" class="px-lg py-sm font-mono text-mono-xs uppercase text-text-muted font-medium">Feature Name</th>
+                    <th data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs uppercase text-text-muted font-medium">Stage / Tag</th>
+                    <th data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs uppercase text-text-muted font-medium">Rollout</th>
+                    <th data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs uppercase text-text-muted font-medium">Permissions</th>
+                    <th data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs uppercase text-text-muted font-medium">Maintenance</th>
+                    <th data-design-text-token="mono-xs" class="px-lg py-sm font-mono text-mono-xs uppercase text-text-muted font-medium text-right">Global Switch</th>
+                  </tr>
+                </thead>
+                <tbody id="flags-tbody" class="divide-y divide-border-subtle">
+                  <!-- Row 1 -->
+                  <tr data-stage="stable" data-enabled="true" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Notepad &amp; Markdown Editor</td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Stage for Notepad &amp; Markdown Editor" data-stage-select class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-status-online cursor-pointer transition-colors">
+                          <option value="stable" selected>Stable</option>
+                          <option value="beta">Beta</option>
+                          <option value="experimental">Experimental</option>
+                          <option value="disabled">Disabled</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Rollout for Notepad &amp; Markdown Editor" class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-text-primary tabular-nums cursor-pointer transition-colors">
+                          <option value="10%">10%</option>
+                          <option value="25%">25%</option>
+                          <option value="50%">50%</option>
+                          <option value="100%" selected>100%</option>
+                          <option value="Opt-in">Opt-in</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">All Users</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Normal</td>
+                    <td class="px-lg py-sm text-right">
+                      <button type="button" role="switch" aria-checked="true" aria-label="Toggle Notepad &amp; Markdown Editor" data-flag-switch class="relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change">
+                        <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 2 -->
+                  <tr data-stage="stable" data-enabled="true" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Code Editor &amp; Terminal</td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Stage for Code Editor &amp; Terminal" data-stage-select class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-status-online cursor-pointer transition-colors">
+                          <option value="stable" selected>Stable</option>
+                          <option value="beta">Beta</option>
+                          <option value="experimental">Experimental</option>
+                          <option value="disabled">Disabled</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Rollout for Code Editor &amp; Terminal" class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-text-primary tabular-nums cursor-pointer transition-colors">
+                          <option value="10%">10%</option>
+                          <option value="25%">25%</option>
+                          <option value="50%">50%</option>
+                          <option value="100%" selected>100%</option>
+                          <option value="Opt-in">Opt-in</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">All Users</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Normal</td>
+                    <td class="px-lg py-sm text-right">
+                      <button type="button" role="switch" aria-checked="true" aria-label="Toggle Code Editor &amp; Terminal" data-flag-switch class="relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change">
+                        <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 3 -->
+                  <tr data-stage="stable" data-enabled="true" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Built-in Cloud Sync</td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Stage for Built-in Cloud Sync" data-stage-select class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-status-online cursor-pointer transition-colors">
+                          <option value="stable" selected>Stable</option>
+                          <option value="beta">Beta</option>
+                          <option value="experimental">Experimental</option>
+                          <option value="disabled">Disabled</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Rollout for Built-in Cloud Sync" class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-text-primary tabular-nums cursor-pointer transition-colors">
+                          <option value="10%">10%</option>
+                          <option value="25%">25%</option>
+                          <option value="50%">50%</option>
+                          <option value="100%" selected>100%</option>
+                          <option value="Opt-in">Opt-in</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Authenticated</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Normal</td>
+                    <td class="px-lg py-sm text-right">
+                      <a href="#" data-design-text-token="label-sm" class="inline-flex items-center whitespace-nowrap px-sm py-1 rounded border border-border-subtle bg-surface-sunken hover:bg-surface-active font-label text-label-sm text-code-keyword transition-colors duration-state-change">
+                        Manage in Storage →
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4a -->
+                  <tr data-stage="stable" data-enabled="true" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Google Drive External Storage</td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Stage for Google Drive External Storage" data-stage-select class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-status-online cursor-pointer transition-colors">
+                          <option value="stable" selected>Stable</option>
+                          <option value="beta">Beta</option>
+                          <option value="experimental">Experimental</option>
+                          <option value="disabled">Disabled</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Rollout for Google Drive External Storage" class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-text-primary tabular-nums cursor-pointer transition-colors">
+                          <option value="10%">10%</option>
+                          <option value="25%">25%</option>
+                          <option value="50%">50%</option>
+                          <option value="100%" selected>100%</option>
+                          <option value="Opt-in">Opt-in</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Authenticated</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Normal</td>
+                    <td class="px-lg py-sm text-right">
+                      <a href="#" data-design-text-token="label-sm" class="inline-flex items-center whitespace-nowrap px-sm py-1 rounded border border-border-subtle bg-surface-sunken hover:bg-surface-active font-label text-label-sm text-code-keyword transition-colors duration-state-change">
+                        Manage in Storage →
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4b -->
+                  <tr data-stage="stable" data-enabled="true" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Microsoft OneDrive External Storage</td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Stage for Microsoft OneDrive External Storage" data-stage-select class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-status-online cursor-pointer transition-colors">
+                          <option value="stable" selected>Stable</option>
+                          <option value="beta">Beta</option>
+                          <option value="experimental">Experimental</option>
+                          <option value="disabled">Disabled</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Rollout for Microsoft OneDrive External Storage" class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-text-primary tabular-nums cursor-pointer transition-colors">
+                          <option value="10%">10%</option>
+                          <option value="25%">25%</option>
+                          <option value="50%">50%</option>
+                          <option value="100%" selected>100%</option>
+                          <option value="Opt-in">Opt-in</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Authenticated</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Normal</td>
+                    <td class="px-lg py-sm text-right">
+                      <a href="#" data-design-text-token="label-sm" class="inline-flex items-center whitespace-nowrap px-sm py-1 rounded border border-border-subtle bg-surface-sunken hover:bg-surface-active font-label text-label-sm text-code-keyword transition-colors duration-state-change">
+                        Manage in Storage →
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4c -->
+                  <tr data-stage="stable" data-enabled="true" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Dropbox External Storage</td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Stage for Dropbox External Storage" data-stage-select class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-status-online cursor-pointer transition-colors">
+                          <option value="stable" selected>Stable</option>
+                          <option value="beta">Beta</option>
+                          <option value="experimental">Experimental</option>
+                          <option value="disabled">Disabled</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Rollout for Dropbox External Storage" class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-text-primary tabular-nums cursor-pointer transition-colors">
+                          <option value="10%">10%</option>
+                          <option value="25%">25%</option>
+                          <option value="50%">50%</option>
+                          <option value="100%" selected>100%</option>
+                          <option value="Opt-in">Opt-in</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Authenticated</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Normal</td>
+                    <td class="px-lg py-sm text-right">
+                      <a href="#" data-design-text-token="label-sm" class="inline-flex items-center whitespace-nowrap px-sm py-1 rounded border border-border-subtle bg-surface-sunken hover:bg-surface-active font-label text-label-sm text-code-keyword transition-colors duration-state-change">
+                        Manage in Storage →
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4d -->
+                  <tr data-stage="stable" data-enabled="true" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Nextcloud External Storage</td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Stage for Nextcloud External Storage" data-stage-select class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-status-online cursor-pointer transition-colors">
+                          <option value="stable" selected>Stable</option>
+                          <option value="beta">Beta</option>
+                          <option value="experimental">Experimental</option>
+                          <option value="disabled">Disabled</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Rollout for Nextcloud External Storage" class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-text-primary tabular-nums cursor-pointer transition-colors">
+                          <option value="10%">10%</option>
+                          <option value="25%">25%</option>
+                          <option value="50%">50%</option>
+                          <option value="100%" selected>100%</option>
+                          <option value="Opt-in">Opt-in</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Authenticated</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Normal</td>
+                    <td class="px-lg py-sm text-right">
+                      <a href="#" data-design-text-token="label-sm" class="inline-flex items-center whitespace-nowrap px-sm py-1 rounded border border-border-subtle bg-surface-sunken hover:bg-surface-active font-label text-label-sm text-code-keyword transition-colors duration-state-change">
+                        Manage in Storage →
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Row 5 -->
+                  <tr data-stage="beta" data-enabled="true" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Basic Collaboration (Share)</td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Stage for Basic Collaboration" data-stage-select class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-code-keyword cursor-pointer transition-colors">
+                          <option value="stable">Stable</option>
+                          <option value="beta" selected>Beta</option>
+                          <option value="experimental">Experimental</option>
+                          <option value="disabled">Disabled</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Rollout for Basic Collaboration" class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-text-primary tabular-nums cursor-pointer transition-colors">
+                          <option value="10%">10%</option>
+                          <option value="25%">25%</option>
+                          <option value="50%">50%</option>
+                          <option value="100%" selected>100%</option>
+                          <option value="Opt-in">Opt-in</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Viewer / Editor</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Normal</td>
+                    <td class="px-lg py-sm text-right">
+                      <button type="button" role="switch" aria-checked="true" aria-label="Toggle Basic Collaboration" data-flag-switch class="relative inline-flex w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change">
+                        <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 6 -->
+                  <tr data-stage="stable" data-enabled="true" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">AI Assistant / Editor / Agent</td>
+                    <td class="px-md py-sm"><span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-primary">Controlled in AI Mgmt</span></td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Linked</td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Policy Based</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted">Normal</td>
+                    <td class="px-lg py-sm text-right">
+                      <a href="#" data-design-text-token="label-sm" class="inline-flex items-center px-sm py-1 rounded border border-border-subtle bg-surface-sunken hover:bg-surface-active font-label text-label-sm text-code-keyword transition-colors duration-state-change">
+                        View →
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- Row 7 -->
+                  <tr data-stage="experimental" data-enabled="false" class="hover:bg-surface-sunken/50 transition-colors">
+                    <td data-design-text-token="label-md" class="px-lg py-sm font-label text-label-md text-text-primary">Plugin / Extension System</td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Stage for Plugin / Extension System" data-stage-select class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-status-pending cursor-pointer transition-colors">
+                          <option value="stable">Stable</option>
+                          <option value="beta">Beta</option>
+                          <option value="experimental" selected>Experimental</option>
+                          <option value="disabled">Disabled</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td class="px-md py-sm">
+                      <div class="relative inline-flex items-center">
+                        <select aria-label="Rollout for Plugin / Extension System" class="appearance-none bg-none pl-sm pr-6 py-0.5 rounded-sm bg-surface-sunken border border-border-subtle hover:border-accent-blue/60 focus:border-accent-blue focus:ring-0 font-mono text-mono-xs text-text-muted tabular-nums cursor-pointer transition-colors">
+                          <option value="10%">10%</option>
+                          <option value="25%">25%</option>
+                          <option value="50%">50%</option>
+                          <option value="100%">100%</option>
+                          <option value="Opt-in" selected>Opt-in</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[14px] text-text-muted pointer-events-none absolute right-1.5" aria-hidden="true">expand_more</span>
+                      </div>
+                    </td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-muted">Owner / Beta</td>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-status-pending">Locked</td>
+                    <td class="px-lg py-sm text-right">
+                      <button type="button" role="switch" aria-checked="false" aria-label="Toggle Plugin / Extension System" data-flag-switch class="relative inline-flex w-9 h-5 rounded-full bg-surface-sunken border border-border-subtle transition-colors duration-state-change">
+                        <span class="block w-3 h-3 rounded-full bg-text-muted translate-x-1 mt-0.5 transition-transform duration-state-change"></span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 4. Rollout Policy & Safety Note Card -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-label="Rollout policy and safety note">
+            <div class="px-md py-sm rounded-md bg-surface-sunken border border-border-subtle flex items-start gap-sm">
+              <span class="material-symbols-outlined text-[18px] text-status-online shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">
+                <span class="font-medium">Safety Rule:</span> Disabling a feature globally preserves existing user data and local encrypted files. Zero destructive side effects.
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between gap-lg">
+              <div class="flex flex-col gap-0.5">
+                <span id="optin-toggle-label" data-design-text-token="label-md" class="font-label text-label-md text-text-primary">
+                  Show Beta &amp; Experimental Features Opt-in inside User Settings
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Allows users to self-enroll in staged beta capabilities without affecting workspace stability.
+                </span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-labelledby="optin-toggle-label" data-flag-switch class="relative inline-flex w-10 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0">
+                <span class="block w-3.5 h-3.5 rounded-full bg-text-primary translate-x-5 mt-0.5 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 5. Sticky Bottom Action Bar (Save Changes) -->
+          <div class="sticky bottom-4 z-10 bg-surface border border-border-subtle rounded-lg px-lg py-md flex flex-wrap items-center justify-between gap-md" role="region" aria-label="Unsaved changes">
+            <div class="flex items-center gap-sm">
+              <span class="w-2 h-2 rounded-full bg-status-pending shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">You have unsaved changes</span>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <button type="button" class="px-md py-xs rounded-md border border-border-subtle bg-transparent hover:bg-surface-active text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Discard</span>
+              </button>
+              <button type="button" class="px-md py-xs rounded-md bg-accent-blue-hover hover:bg-accent-blue text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Save Changes</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('flag-search');
+      const filterBtns = document.querySelectorAll('[data-filter]');
+      const rows = document.querySelectorAll('#flags-tbody tr');
+      let currentFilter = 'all';
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+          const name = row.querySelector('td').textContent.toLowerCase();
+          const stage = row.getAttribute('data-stage');
+          const enabled = row.getAttribute('data-enabled') === 'true';
+          const matchesSearch = !q || name.includes(q);
+          const matchesStage =
+            currentFilter === 'all' ||
+            (currentFilter === 'disabled' ? !enabled : stage === currentFilter);
+          row.hidden = !(matchesSearch && matchesStage);
+        });
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentFilter = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'px-md py-1 rounded-sm bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change'
+              : 'px-md py-1 rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change';
+          });
+          applyFilters();
+        });
+      });
+
+      document.querySelectorAll('[data-flag-switch]').forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          const next = sw.getAttribute('aria-checked') !== 'true';
+          sw.setAttribute('aria-checked', String(next));
+          const isWide = sw.classList.contains('w-10');
+          const knob = sw.querySelector('span');
+          sw.className = (isWide ? 'relative inline-flex w-10 h-5 rounded-full shrink-0 ' : 'relative inline-flex w-9 h-5 rounded-full ') +
+            (next ? 'bg-accent-blue-hover border border-accent-blue ' : 'bg-surface-sunken border border-border-subtle ') +
+            'transition-colors duration-state-change';
+          knob.className = 'block ' + (isWide ? 'w-3.5 h-3.5 ' : 'w-3 h-3 ') + 'rounded-full mt-0.5 transition-transform duration-state-change ' +
+            (next ? 'bg-text-primary translate-x-5' : 'bg-text-muted translate-x-1');
+          const row = sw.closest('tr');
+          if (row) {
+            row.setAttribute('data-enabled', String(next));
+            applyFilters();
+          }
+        });
+      });
+
+      const stageColorMap = {
+        stable: 'text-status-online',
+        beta: 'text-code-keyword',
+        experimental: 'text-status-pending',
+        disabled: 'text-text-muted'
+      };
+      document.querySelectorAll('[data-stage-select]').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          const val = sel.value;
+          Object.values(stageColorMap).forEach(function (cls) {
+            sel.classList.remove(cls);
+          });
+          if (stageColorMap[val]) {
+            sel.classList.add(stageColorMap[val]);
+          }
+          const row = sel.closest('tr');
+          if (row) {
+            row.setAttribute('data-stage', val);
+            applyFilters();
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

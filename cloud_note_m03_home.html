@@ -1,0 +1,707 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — M03 Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-canvas flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Collapsible Mobile Sidebar Drawer (Hidden by default) -->
+    <div id="mobile-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-canvas/80" aria-hidden="true"></div>
+    <aside id="mobile-drawer" class="hidden fixed top-0 bottom-0 left-0 z-50 w-[260px] bg-surface border-r border-border-subtle flex flex-col justify-between overflow-y-auto pb-24" aria-label="Primary sidebar">
+      <div class="flex flex-col">
+        <div class="px-lg min-h-[52px] flex items-center justify-between border-b border-border-subtle">
+          <div class="flex items-center gap-sm">
+            <div class="w-6 h-6 rounded bg-accent-blue flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5.5 14.5H14.2C15.75 14.5 17 13.25 17 11.7C17 10.3 15.98 9.14 14.64 8.94C14.15 6.69 12.15 5 9.75 5C7.15 5 5.02 7 4.78 9.54C3.48 9.85 2.5 11.02 2.5 12.42C2.5 13.57 3.84 14.5 5.5 14.5Z" stroke="#F3F4F6" stroke-width="1.4" stroke-linejoin="round"></path>
+                <path d="M8 8.5H10.5L12 10V13H8V8.5Z" fill="#3B82F6" stroke="#F3F4F6" stroke-width="1.2" stroke-linejoin="round"></path>
+                <path d="M13.2 6.2H15.2M14.2 5.2V7.2" stroke="#F3F4F6" stroke-width="1.2" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tracking-tight">Cloud Note</span>
+          </div>
+          <button id="close-drawer-btn" type="button" aria-label="Close navigation menu" class="p-xs rounded text-text-muted hover:text-text-primary hover:bg-surface-active transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Workspace Switcher -->
+        <div class="p-md">
+          <button type="button" class="w-full px-md py-sm rounded-md bg-surface-sunken border border-border-subtle flex items-center justify-between gap-sm text-left">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary truncate">Personal Workspace</span>
+            <span class="material-symbols-outlined text-[16px] text-text-muted shrink-0" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="px-sm flex flex-col gap-xs" aria-label="Workspace sections">
+          <a href="#" aria-current="page" class="relative flex items-center gap-md px-md py-sm rounded bg-surface-active text-text-primary font-label text-label-md">
+            <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-accent-blue" aria-hidden="true"></span>
+            <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">home</span>
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Notepad</span>
+          </a>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">code</span>
+            <span data-design-text-token="label-md">Code Editor</span>
+          </a>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-md">Projects</span>
+          </a>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder</span>
+            <span data-design-text-token="label-md">Files</span>
+          </a>
+          <div class="my-sm h-px bg-border-subtle mx-sm" aria-hidden="true"></div>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">star</span>
+            <span data-design-text-token="label-md">Favorites</span>
+          </a>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-md">Recent</span>
+          </a>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-md">AI Workspace</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="px-md pb-lg pt-md border-t border-border-subtle flex items-center justify-between gap-sm">
+        <a href="#" class="flex-1 flex items-center gap-md px-sm py-sm rounded text-text-muted hover:text-text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-md">Settings</span>
+        </a>
+        <button type="button" aria-label="Switch to Light mode" class="w-8 h-8 rounded border border-border-subtle bg-canvas text-text-muted inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 1. Top Mobile Header Bar (~52px) -->
+    <header class="sticky top-0 z-20 w-full min-h-[52px] px-lg bg-surface border-b border-border-subtle flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <button id="open-drawer-btn" type="button" aria-label="Open navigation menu" class="w-9 h-9 -ml-xs rounded text-text-muted hover:text-text-primary hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+        <div class="w-6 h-6 rounded bg-accent-blue flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 14.5H14.2C15.75 14.5 17 13.25 17 11.7C17 10.3 15.98 9.14 14.64 8.94C14.15 6.69 12.15 5 9.75 5C7.15 5 5.02 7 4.78 9.54C3.48 9.85 2.5 11.02 2.5 12.42C2.5 13.57 3.84 14.5 5.5 14.5Z" stroke="#F3F4F6" stroke-width="1.4" stroke-linejoin="round"></path>
+            <path d="M8 8.5H10.5L12 10V13H8V8.5Z" fill="#3B82F6" stroke="#F3F4F6" stroke-width="1.2" stroke-linejoin="round"></path>
+            <path d="M13.2 6.2H15.2M14.2 5.2V7.2" stroke="#F3F4F6" stroke-width="1.2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <h1 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tracking-tight">Home</h1>
+      </div>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" aria-label="Search files, code, docs, or commands" class="w-9 h-9 rounded text-text-muted hover:text-text-primary hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </button>
+
+        <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded text-text-muted hover:text-text-primary hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-accent-blue" aria-hidden="true"></span>
+        </button>
+
+        <div aria-label="User profile AK" class="w-7 h-7 rounded-full bg-surface-active border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary">
+          <span data-design-text-token="label-sm">AK</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Main Mobile Content Area -->
+    <main class="w-full px-lg py-lg flex-1 flex flex-col gap-lg">
+
+      <!-- Top Compact AI Prompt Bar -->
+      <div class="w-full min-h-12 bg-surface border border-border-subtle rounded-lg px-md py-sm flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm flex-1 min-w-0">
+          <span class="material-symbols-outlined text-[18px] text-accent-blue shrink-0" aria-hidden="true">auto_awesome</span>
+          <input type="text" placeholder="Ask AI, draft a note, or plan..." class="w-full bg-transparent border-0 focus:ring-0 p-0 font-body text-body-sm text-text-primary placeholder:text-text-muted">
+        </div>
+        <div class="flex items-center gap-xs shrink-0">
+          <span data-design-text-token="mono-xs" class="px-sm py-xs rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-muted">
+            BYOK
+          </span>
+          <button type="button" aria-label="Send prompt" class="w-8 h-8 rounded bg-accent-blue-hover hover:bg-accent-blue text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_upward</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Actions Row (2x2 Thumb-friendly Grid) -->
+      <div class="grid grid-cols-2 gap-sm">
+        <button type="button" class="min-h-[44px] px-md py-sm rounded-md bg-surface hover:bg-surface-active border border-border-subtle flex items-center justify-center gap-sm text-text-primary font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[17px] text-text-muted" aria-hidden="true">note_add</span>
+          <span data-design-text-token="label-md">New Note</span>
+        </button>
+        <button type="button" class="min-h-[44px] px-md py-sm rounded-md bg-surface hover:bg-surface-active border border-border-subtle flex items-center justify-center gap-sm text-text-primary font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[17px] text-text-muted" aria-hidden="true">code</span>
+          <span data-design-text-token="label-md">New Code File</span>
+        </button>
+        <button type="button" class="min-h-[44px] px-md py-sm rounded-md bg-surface hover:bg-surface-active border border-border-subtle flex items-center justify-center gap-sm text-text-primary font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[17px] text-text-muted" aria-hidden="true">create_new_folder</span>
+          <span data-design-text-token="label-md">New Project</span>
+        </button>
+        <button type="button" class="min-h-[44px] px-md py-sm rounded-md bg-surface hover:bg-surface-active border border-border-subtle flex items-center justify-center gap-sm text-text-primary font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[17px] text-text-muted" aria-hidden="true">folder_open</span>
+          <span data-design-text-token="label-md">Open Local File</span>
+        </button>
+      </div>
+
+      <!-- Favorites Strip -->
+      <div class="flex flex-col gap-sm">
+        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">
+          FAVORITES
+        </span>
+        <div class="flex flex-wrap items-center gap-sm">
+          <a href="#" class="px-md py-xs rounded-md bg-surface hover:bg-surface-active border border-border-subtle inline-flex items-center gap-sm font-body text-body-sm text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px] text-status-pending" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+            <span data-design-text-token="body-sm">Architecture Spec.md</span>
+          </a>
+          <a href="#" class="px-md py-xs rounded-md bg-surface hover:bg-surface-active border border-border-subtle inline-flex items-center gap-sm font-mono text-mono-sm text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px] text-status-pending" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+            <span data-design-text-token="mono-sm">sync-engine.ts</span>
+          </a>
+          <a href="#" class="px-md py-xs rounded-md bg-surface hover:bg-surface-active border border-border-subtle inline-flex items-center gap-sm font-body text-body-sm text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px] text-status-pending" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+            <span data-design-text-token="body-sm">API Notes</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Recent Documents & Projects (Vertical Card List) -->
+      <section class="bg-surface border border-border-subtle rounded-lg overflow-hidden" aria-label="Recent documents and projects">
+        <!-- Header + Filter Tabs -->
+        <div class="px-md py-md border-b border-border-subtle flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">Recent</h2>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">6 items</span>
+          </div>
+          <div class="grid grid-cols-4 p-0.5 rounded bg-surface-sunken border border-border-subtle gap-0.5" role="tablist" aria-label="Filter recent items">
+            <button type="button" role="tab" data-filter="all" aria-selected="true" class="min-h-[32px] px-xs py-xs rounded-sm bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">All</span>
+            </button>
+            <button type="button" role="tab" data-filter="notes" aria-selected="false" class="min-h-[32px] px-xs py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Notes</span>
+            </button>
+            <button type="button" role="tab" data-filter="code" aria-selected="false" class="min-h-[32px] px-xs py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Code</span>
+            </button>
+            <button type="button" role="tab" data-filter="projects" aria-selected="false" class="min-h-[32px] px-xs py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Projects</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Vertical Cards -->
+        <div class="divide-y divide-border-subtle">
+          <!-- Card 1 -->
+          <div data-row-category="notes" class="p-md hover:bg-surface-active/50 transition-colors duration-state-change flex flex-col gap-xs cursor-pointer">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="material-symbols-outlined text-[17px] text-text-muted shrink-0" aria-hidden="true">description</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary truncate">Q4 Product Spec</span>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-canvas border border-border-subtle font-mono text-mono-xs text-text-muted shrink-0">Rich Text</span>
+              </div>
+              <button type="button" aria-label="More actions for Q4 Product Spec" class="w-8 h-8 rounded text-text-muted hover:text-text-primary hover:bg-surface-active inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-sm pl-6">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Google Drive</span>
+                <span class="inline-flex items-center gap-xs font-mono text-mono-xs text-text-muted">
+                  <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Synced</span>
+                </span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">2m ago</span>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div data-row-category="code" class="p-md hover:bg-surface-active/50 transition-colors duration-state-change flex flex-col gap-xs cursor-pointer">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="material-symbols-outlined text-[17px] text-accent-blue shrink-0" aria-hidden="true">code</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary truncate">sync-engine.ts</span>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-canvas border border-border-subtle font-mono text-mono-xs text-text-muted shrink-0">TypeScript</span>
+              </div>
+              <button type="button" aria-label="More actions for sync-engine.ts" class="w-8 h-8 rounded text-text-muted hover:text-text-primary hover:bg-surface-active inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-sm pl-6">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Google Drive</span>
+                <span class="inline-flex items-center gap-xs font-mono text-mono-xs text-text-muted">
+                  <span class="w-2 h-2 rounded-full bg-status-pending shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Pending Sync</span>
+                </span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">12m ago</span>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div data-row-category="projects" class="p-md hover:bg-surface-active/50 transition-colors duration-state-change flex flex-col gap-xs cursor-pointer">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="material-symbols-outlined text-[17px] text-text-muted shrink-0" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary truncate">cloud-note-web</span>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-canvas border border-border-subtle font-mono text-mono-xs text-text-muted shrink-0">Project</span>
+              </div>
+              <button type="button" aria-label="More actions for cloud-note-web" class="w-8 h-8 rounded text-text-muted hover:text-text-primary hover:bg-surface-active inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-sm pl-6">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Local</span>
+                <span class="inline-flex items-center gap-xs font-mono text-mono-xs text-text-muted">
+                  <span class="w-2 h-2 rounded-full bg-text-muted shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Saved Locally</span>
+                </span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">45m ago</span>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div data-row-category="notes" class="p-md hover:bg-surface-active/50 transition-colors duration-state-change flex flex-col gap-xs cursor-pointer">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="material-symbols-outlined text-[17px] text-text-muted shrink-0" aria-hidden="true">description</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary truncate">release-checklist.md</span>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-canvas border border-border-subtle font-mono text-mono-xs text-text-muted shrink-0">Markdown</span>
+              </div>
+              <button type="button" aria-label="More actions for release-checklist.md" class="w-8 h-8 rounded text-text-muted hover:text-text-primary hover:bg-surface-active inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-sm pl-6">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">OneDrive</span>
+                <span class="inline-flex items-center gap-xs font-mono text-mono-xs text-text-muted">
+                  <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Synced</span>
+                </span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">2h ago</span>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div data-row-category="notes" class="p-md hover:bg-surface-active/50 transition-colors duration-state-change flex flex-col gap-xs cursor-pointer">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="material-symbols-outlined text-[17px] text-text-muted shrink-0" aria-hidden="true">notes</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary truncate">scratch-log.txt</span>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-canvas border border-border-subtle font-mono text-mono-xs text-text-muted shrink-0">Plain Text</span>
+              </div>
+              <button type="button" aria-label="More actions for scratch-log.txt" class="w-8 h-8 rounded text-text-muted hover:text-text-primary hover:bg-surface-active inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-sm pl-6">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Local</span>
+                <span class="inline-flex items-center gap-xs font-mono text-mono-xs text-text-muted">
+                  <span class="w-2 h-2 rounded-full bg-text-muted shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Saved Locally</span>
+                </span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">Yesterday</span>
+            </div>
+          </div>
+
+          <!-- Card 6 (Conflict Detected) -->
+          <div data-row-category="code" class="p-md bg-status-conflict/10 hover:bg-status-conflict/15 transition-colors duration-state-change flex flex-col gap-sm cursor-pointer">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="material-symbols-outlined text-[17px] text-text-muted shrink-0" aria-hidden="true">data_object</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary truncate">auth-config.json</span>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-canvas border border-border-subtle font-mono text-mono-xs text-text-muted shrink-0">JSON</span>
+              </div>
+              <button type="button" aria-label="More actions for auth-config.json" class="w-8 h-8 rounded text-text-muted hover:text-text-primary hover:bg-surface-active inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-sm pl-6">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Google Drive</span>
+                <span class="inline-flex items-center gap-xs font-mono text-mono-xs text-text-primary">
+                  <span class="w-2 h-2 rounded-full bg-status-conflict shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Conflict Detected</span>
+                </span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">2d ago</span>
+            </div>
+            <div class="pl-6 flex items-center">
+              <button type="button" data-design-text-token="label-sm" class="min-h-[32px] px-md rounded-md bg-canvas hover:bg-surface-active border border-status-conflict/50 font-label text-label-sm text-text-primary inline-flex items-center justify-center gap-xs transition-colors duration-state-change">
+                <span class="w-1.5 h-1.5 rounded-full bg-status-conflict" aria-hidden="true"></span>
+                <span>Resolve Conflict</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace Overview Card -->
+      <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-label="Workspace overview">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+          Workspace Overview
+        </h2>
+
+        <!-- 2x2 Typographic Metric Strip -->
+        <div class="grid grid-cols-2 gap-y-md gap-x-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary tabular-nums leading-tight">18</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Notes</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary tabular-nums leading-tight">4</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Projects</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary tabular-nums leading-tight">2</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Drives</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary tabular-nums leading-tight">1</span>
+            <span class="inline-flex items-center gap-xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-status-conflict shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Conflict</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="h-px bg-border-subtle" aria-hidden="true"></div>
+
+        <!-- Sync & Storage Status -->
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">
+              Sync &amp; Storage Status
+            </span>
+            <a href="#" data-design-text-token="label-sm" class="font-label text-label-sm text-code-keyword hover:underline shrink-0">+ Connect</a>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between py-0.5">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Network</span>
+              <span class="inline-flex items-center gap-sm font-mono text-mono-xs text-text-primary">
+                <span class="w-2 h-2 rounded-full bg-status-online" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs">Online</span>
+              </span>
+            </div>
+            <div class="flex items-center justify-between py-0.5">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Local Storage</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-primary">Offline-ready</span>
+            </div>
+            <div class="flex items-center justify-between py-0.5">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Built-in Cloud</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Not set</span>
+            </div>
+            <div class="mt-xs p-sm rounded-md bg-surface-sunken border border-border-subtle flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">Cloud Storage</span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">2.4 GB / 10 GB</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-active overflow-hidden" role="progressbar" aria-valuenow="24" aria-valuemin="0" aria-valuemax="100" aria-label="Cloud Storage usage: 2.4 GB of 10 GB">
+                <div class="h-full w-[24%] rounded-full bg-accent-blue"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- External Clouds Sub-section -->
+          <div class="pt-xs flex flex-col gap-xs">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">
+              External Clouds
+            </span>
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between py-0.5">
+                <span class="inline-flex items-center gap-sm text-text-muted">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M5.6 2.5h4.8l4.1 7.1-2.4 4.1H7.9L10.3 9.6 5.6 2.5Z" opacity="0.9"></path>
+                    <path d="M5.6 2.5 1.5 9.6l2.4 4.1L8 6.6 5.6 2.5Z" opacity="0.65"></path>
+                    <path d="M3.9 13.7h8.2l2.4-4.1H6.3l-2.4 4.1Z" opacity="0.45"></path>
+                  </svg>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Google Drive</span>
+                </span>
+                <span class="inline-flex items-center gap-sm font-mono text-mono-xs text-text-primary">
+                  <span class="w-2 h-2 rounded-full bg-status-online" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Synced</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between py-0.5">
+                <span class="inline-flex items-center gap-sm text-text-muted">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M10.2 6.4a3.2 3.2 0 0 0-5.8-1.1A2.7 2.7 0 0 0 4.2 10.5h6.1a2.1 2.1 0 0 0-.1-4.1Z" opacity="0.65"></path>
+                    <path d="M11.6 7.5a2.8 2.8 0 0 0-5.1-.6 2.3 2.3 0 0 0 .2 4.6h4.9a2 2 0 0 0 0-4Z" opacity="0.95"></path>
+                  </svg>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">OneDrive</span>
+                </span>
+                <span class="inline-flex items-center gap-sm font-mono text-mono-xs text-text-primary">
+                  <span class="w-2 h-2 rounded-full bg-status-online" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Synced</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between py-0.5">
+                <span class="inline-flex items-center gap-sm text-text-muted">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M4.8 2.3 1.5 4.4l3.3 2.1L8 4.4 4.8 2.3Zm6.4 0L8 4.4l3.2 2.1 3.3-2.1-3.3-2.1ZM1.5 8.6l3.3 2.1L8 8.6 4.8 6.5 1.5 8.6Zm9.7-2.1L8 8.6l3.2 2.1 3.3-2.1-3.3-2.1ZM4.8 11.5 8 13.6l3.2-2.1L8 9.4l-3.2 2.1Z"></path>
+                  </svg>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Dropbox</span>
+                </span>
+                <span class="inline-flex items-center gap-sm font-mono text-mono-xs text-text-muted">
+                  <span class="w-2 h-2 rounded-full bg-text-muted/55" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Not connected</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between py-0.5">
+                <span class="inline-flex items-center gap-sm text-text-muted">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="8" cy="8" r="2.75"></circle>
+                    <circle cx="3.1" cy="8" r="1.65"></circle>
+                    <circle cx="12.9" cy="8" r="1.65"></circle>
+                  </svg>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Nextcloud</span>
+                </span>
+                <span class="inline-flex items-center gap-sm font-mono text-mono-xs text-text-muted">
+                  <span class="w-2 h-2 rounded-full bg-text-muted/55" aria-hidden="true"></span>
+                  <span data-design-text-token="mono-xs">Not connected</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Activity Center Card -->
+      <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-label="AI Activity Center">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+            AI Activity Center
+          </h2>
+          <a href="#" data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted hover:text-text-primary transition-colors duration-state-change">
+            View all
+          </a>
+        </div>
+
+        <div class="divide-y divide-border-subtle">
+          <!-- Task 1 -->
+          <div class="pb-md flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="w-2 h-2 rounded-full bg-status-pending shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-status-pending">Needs Approval</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Refactor auth middleware</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">AI Agent · BYOK</span>
+            </div>
+            <a href="#" data-design-text-token="label-sm" class="font-label text-label-sm text-code-keyword hover:underline shrink-0">Review</a>
+          </div>
+
+          <!-- Task 2 -->
+          <div class="py-md flex flex-col gap-xs">
+            <div class="flex items-center gap-sm">
+              <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Completed</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Summarize Q4 Product Spec</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">AI Assistant · BYOK</span>
+          </div>
+
+          <!-- Task 3 -->
+          <div class="pt-md flex flex-col gap-xs">
+            <div class="flex items-center gap-sm">
+              <span class="w-2 h-2 rounded-full bg-text-muted shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Paused</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Generate sync unit tests</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">AI Agent · Rate limited</span>
+          </div>
+        </div>
+
+        <div class="h-px bg-border-subtle" aria-hidden="true"></div>
+
+        <div data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+          Built-in AI: OFF  ·  BYOK: ON
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 3. Mobile Bottom Navigation Bar -->
+    <nav class="sticky bottom-0 z-20 w-full bg-surface border-t border-border-subtle px-sm py-xs grid grid-cols-5 items-center" aria-label="Mobile bottom navigation">
+      <a href="#" aria-current="page" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-code-keyword">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Home</span>
+      </a>
+      <a href="#" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-text-muted hover:text-text-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Notepad</span>
+      </a>
+      <div class="flex items-center justify-center">
+        <button type="button" aria-label="Create new file or project" class="w-11 h-11 rounded-md bg-accent-blue-hover hover:bg-accent-blue text-text-primary inline-flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+        </button>
+      </div>
+      <a href="#" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-text-muted hover:text-text-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">code</span>
+        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Code</span>
+      </a>
+      <a href="#" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-text-muted hover:text-text-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">AI</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      // Recent items filter tabs
+      const filterButtons = document.querySelectorAll('[data-filter]');
+      const rows = document.querySelectorAll('[data-row-category]');
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          filterButtons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.classList.toggle('bg-surface-active', active);
+            b.classList.toggle('text-text-primary', active);
+            b.classList.toggle('text-text-muted', !active);
+          });
+
+          rows.forEach((row) => {
+            const cat = row.getAttribute('data-row-category');
+            const show = filter === 'all' || cat === filter;
+            row.classList.toggle('hidden', !show);
+          });
+        });
+      });
+
+      // Mobile sidebar drawer toggle
+      const openBtn = document.getElementById('open-drawer-btn');
+      const closeBtn = document.getElementById('close-drawer-btn');
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+
+      function setDrawer(open) {
+        drawer.classList.toggle('hidden', !open);
+        backdrop.classList.toggle('hidden', !open);
+      }
+
+      if (openBtn && closeBtn && drawer && backdrop) {
+        openBtn.addEventListener('click', () => setDrawer(true));
+        closeBtn.addEventListener('click', () => setDrawer(false));
+        backdrop.addEventListener('click', () => setDrawer(false));
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,893 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — 05b AI Assistant (Rich Text)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="min-h-[1024px] w-full bg-canvas flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Left Collapsed Icon Rail (~48px wide) -->
+    <aside class="w-12 shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between items-center py-md" aria-label="Collapsed workspace navigation">
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <!-- Brand Logo -->
+        <a href="#" aria-label="Cloud Note Home" class="w-7 h-7 rounded bg-accent-blue flex items-center justify-center shrink-0 mb-1">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M5.5 14.5H14.2C15.75 14.5 17 13.25 17 11.7C17 10.3 15.98 9.14 14.64 8.94C14.15 6.69 12.15 5 9.75 5C7.15 5 5.02 7 4.78 9.54C3.48 9.85 2.5 11.02 2.5 12.42C2.5 13.57 3.84 14.5 5.5 14.5Z" stroke="#F3F4F6" stroke-width="1.4" stroke-linejoin="round"></path>
+            <path d="M8 8.5H10.5L12 10V13H8V8.5Z" fill="#3B82F6" stroke="#F3F4F6" stroke-width="1.2" stroke-linejoin="round"></path>
+            <path d="M13.2 6.2H15.2M14.2 5.2V7.2" stroke="#F3F4F6" stroke-width="1.2" stroke-linecap="round"></path>
+          </svg>
+        </a>
+
+        <!-- Expand Storage & File Explorer Toggle -->
+        <button type="button" aria-label="Expand Storage &amp; File Explorer" title="Expand Storage &amp; File Explorer" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_left</span>
+        </button>
+
+        <!-- Home -->
+        <a href="#" aria-label="Home" title="Home" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        </a>
+
+        <!-- Notepad -->
+        <a href="#" aria-label="Notepad" title="Notepad" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+        </a>
+
+        <!-- Code Editor -->
+        <a href="#" aria-label="Code Editor" title="Code Editor" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">code</span>
+        </a>
+
+        <!-- Projects -->
+        <a href="#" aria-label="Projects" title="Projects" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
+        </a>
+
+        <!-- Files -->
+        <a href="#" aria-label="Files" title="Files" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder</span>
+        </a>
+
+        <div class="w-6 h-px bg-border-subtle my-0.5" aria-hidden="true"></div>
+
+        <!-- Favorites -->
+        <a href="#" aria-label="Favorites" title="Favorites" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">star</span>
+        </a>
+
+        <!-- Recent -->
+        <a href="#" aria-label="Recent" title="Recent" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+        </a>
+
+        <!-- AI Workspace (active) -->
+        <a href="#" aria-current="page" aria-label="AI Workspace" title="AI Workspace" class="relative w-8 h-8 rounded bg-surface-active flex items-center justify-center text-accent-blue">
+          <span class="absolute -left-2 top-1.5 bottom-1.5 w-0.5 rounded-full bg-accent-blue" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+        </a>
+
+        <div class="w-6 h-px bg-border-subtle my-0.5" aria-hidden="true"></div>
+
+        <!-- Stacked Storage Provider Icons -->
+        <!-- Local Storage -->
+        <button type="button" aria-label="Local Storage" title="Local Storage" class="relative w-8 h-8 rounded flex items-center justify-center text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hard_drive</span>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-status-online" aria-hidden="true"></span>
+        </button>
+
+        <!-- Built-in Cloud -->
+        <button type="button" aria-label="Built-in Cloud" title="Built-in Cloud" class="relative w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 12.5H12a2.5 2.5 0 0 0 .4-4.96A3.75 3.75 0 0 0 5.3 6.2 2.75 2.75 0 0 0 4.5 12.5Z"></path>
+            <path d="M7.25 7.5h2l1 1v2.25h-3V7.5Z"></path>
+          </svg>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-status-pending" aria-hidden="true"></span>
+        </button>
+
+        <!-- Dropbox -->
+        <button type="button" aria-label="Dropbox" title="Dropbox" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M4.8 2.3 1.5 4.4l3.3 2.1L8 4.4 4.8 2.3Zm6.4 0L8 4.4l3.2 2.1 3.3-2.1-3.3-2.1ZM1.5 8.6l3.3 2.1L8 8.6 4.8 6.5 1.5 8.6Zm9.7-2.1L8 8.6l3.2 2.1 3.3-2.1-3.3-2.1ZM4.8 11.5 8 13.6l3.2-2.1L8 9.4l-3.2 2.1Z"></path>
+          </svg>
+        </button>
+
+        <!-- Nextcloud -->
+        <button type="button" aria-label="Nextcloud" title="Nextcloud" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="8" cy="8" r="2.75"></circle>
+            <circle cx="3.1" cy="8" r="1.65"></circle>
+            <circle cx="12.9" cy="8" r="1.65"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bottom Pinned Settings -->
+      <div class="flex flex-col items-center gap-sm w-full pb-xs">
+        <div class="w-6 h-px bg-border-subtle" aria-hidden="true"></div>
+        <button type="button" aria-label="Toggle theme" title="Toggle Dark / Light mode" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">light_mode</span>
+        </button>
+        <a href="#" aria-label="Settings" class="w-8 h-8 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active/60 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- 2. Center Split Workspace (~1032px wide) -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header (~48px height) -->
+      <header class="min-h-[48px] bg-surface border-b border-border-subtle px-sm flex items-center justify-between gap-sm" aria-label="Workspace tabs and controls">
+        <!-- Left: Open File Tabs -->
+        <div class="flex items-end self-stretch gap-xs pt-sm min-w-0">
+          <div class="h-9 px-sm rounded-t bg-surface hover:bg-surface-active/50 border border-b-0 border-transparent flex items-center gap-xs text-text-muted transition-colors duration-state-change cursor-pointer min-w-0">
+            <span class="material-symbols-outlined text-[15px] shrink-0" aria-hidden="true">description</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm truncate">release-checklist.md</span>
+            <button type="button" aria-label="Close release-checklist.md" class="p-0.5 rounded hover:bg-surface-active text-text-muted hover:text-text-primary shrink-0">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div class="relative h-9 px-sm rounded-t bg-canvas border-x border-t border-border-subtle flex items-center gap-xs text-text-primary cursor-pointer min-w-0">
+            <span class="absolute top-0 left-0 right-0 h-0.5 bg-accent-blue rounded-t" aria-hidden="true"></span>
+            <span class="material-symbols-outlined text-[15px] text-accent-blue shrink-0" aria-hidden="true">code</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm truncate">sync-engine.ts</span>
+            <span class="w-2 h-2 rounded-full bg-status-pending shrink-0" title="Unsaved changes" aria-label="Unsaved changes"></span>
+          </div>
+
+          <button type="button" aria-label="Open new tab" class="w-7 h-7 mb-1 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-active transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          </button>
+        </div>
+
+        <!-- Right: Compact Controls with Active AI Button -->
+        <div class="flex items-center gap-xs shrink-0">
+          <!-- View Mode Segmented Pill -->
+          <div class="p-0.5 rounded-md bg-surface-sunken border border-border-subtle inline-flex items-center gap-0.5" role="group" aria-label="Editor view mode">
+            <button type="button" class="px-sm py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Note</span>
+            </button>
+            <button type="button" aria-pressed="true" class="px-sm py-xs rounded-sm bg-surface-active text-text-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Split</span>
+            </button>
+            <button type="button" class="px-sm py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Code</span>
+            </button>
+          </div>
+
+          <!-- Compact Search Trigger -->
+          <button type="button" aria-label="Search commands" class="h-7 px-sm rounded-md bg-surface-sunken border border-border-subtle hover:border-text-muted/40 flex items-center gap-xs text-text-muted transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px] shrink-0" aria-hidden="true">search</span>
+            <kbd data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Ctrl+K</kbd>
+          </button>
+
+          <!-- Solid Blue Active AI Toggle -->
+          <button type="button" aria-pressed="true" class="h-7 px-sm rounded-md bg-accent-blue-hover hover:bg-accent-blue-hover/90 inline-flex items-center gap-xs text-text-primary font-label text-label-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px] shrink-0" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-sm">AI</span>
+          </button>
+
+          <!-- Export Button -->
+          <button type="button" class="h-7 px-sm rounded-md hover:bg-surface-active inline-flex items-center gap-xs text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Export</span>
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">expand_more</span>
+          </button>
+
+          <!-- Notifications -->
+          <button type="button" aria-label="Notifications" class="relative w-7 h-7 rounded-md hover:bg-surface-active flex items-center justify-center text-text-muted hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent-blue" aria-hidden="true"></span>
+          </button>
+
+          <!-- User Avatar -->
+          <button type="button" aria-label="User profile" class="w-7 h-7 rounded-full bg-surface-active border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary">
+            <span data-design-text-token="label-sm">AK</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 50/50 Split Workspace -->
+      <main class="flex-1 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] min-h-0 bg-canvas">
+
+        <!-- Left Editor Pane (50%: Rich Text — release-checklist.md) -->
+        <section class="flex flex-col min-w-0" aria-label="Rich Text note editor: release-checklist.md">
+          <!-- Row 1: Compact Header -->
+          <div class="min-h-8 bg-surface border-b border-border-subtle px-sm flex items-center justify-between gap-sm">
+            <button type="button" aria-haspopup="listbox" aria-label="Editor mode: Rich Text (Rich Text, Markdown, Plain Text)" class="h-6 px-sm rounded bg-surface-sunken border border-border-subtle inline-flex items-center gap-1 font-mono text-mono-xs text-text-primary hover:border-text-muted/40 transition-colors duration-state-change">
+              <span data-design-text-token="mono-xs">Rich Text</span>
+              <span class="material-symbols-outlined text-[13px] text-text-muted" aria-hidden="true">expand_more</span>
+            </button>
+            <div class="p-0.5 rounded bg-surface-sunken border border-border-subtle inline-flex items-center gap-0.5" role="group" aria-label="Document mode switcher">
+              <button type="button" aria-pressed="true" class="px-1.5 py-0.5 rounded-sm bg-surface-active font-mono text-mono-xs text-text-primary">
+                <span data-design-text-token="mono-xs">Rich Text</span>
+              </button>
+              <button type="button" class="px-1.5 py-0.5 rounded-sm font-mono text-mono-xs text-text-muted hover:text-text-primary transition-colors duration-state-change">
+                <span data-design-text-token="mono-xs">Markdown</span>
+              </button>
+              <button type="button" class="px-1.5 py-0.5 rounded-sm font-mono text-mono-xs text-text-muted hover:text-text-primary transition-colors duration-state-change">
+                <span data-design-text-token="mono-xs">Plain Text</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: Dedicated Rich Text Icon Toolbar -->
+          <div class="min-h-8 bg-surface border-b border-border-subtle px-sm flex items-center gap-px text-text-primary" aria-label="Rich Text file and formatting toolbar">
+            <button type="button" title="New Note (Ctrl+N)" aria-label="New note" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">note_add</span>
+            </button>
+            <button type="button" title="Open Note (Ctrl+O)" aria-label="Open note" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">folder_open</span>
+            </button>
+            <button type="button" title="Save Note (Ctrl+S)" aria-label="Save note" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">save</span>
+            </button>
+            <span class="w-px h-3.5 bg-border-subtle mx-1" aria-hidden="true"></span>
+            <button type="button" title="Undo (Ctrl+Z)" aria-label="Undo" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">undo</span>
+            </button>
+            <button type="button" title="Redo (Ctrl+Y)" aria-label="Redo" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">redo</span>
+            </button>
+            <span class="w-px h-3.5 bg-border-subtle mx-1" aria-hidden="true"></span>
+            <button type="button" title="Bold (Ctrl+B)" aria-label="Bold" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_bold</span>
+            </button>
+            <button type="button" title="Italic (Ctrl+I)" aria-label="Italic" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_italic</span>
+            </button>
+            <button type="button" title="Underline (Ctrl+U)" aria-label="Underline" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_underlined</span>
+            </button>
+            <button type="button" title="Strikethrough" aria-label="Strikethrough" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">strikethrough_s</span>
+            </button>
+            <button type="button" title="Text Color" aria-label="Text color" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_color_text</span>
+            </button>
+            <button type="button" title="Highlight" aria-label="Highlight text" class="w-5 h-5 rounded bg-surface-active inline-flex items-center justify-center text-accent-blue transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">highlight</span>
+            </button>
+            <span class="w-px h-3.5 bg-border-subtle mx-1" aria-hidden="true"></span>
+            <button type="button" title="Align Left" aria-label="Align left" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_align_left</span>
+            </button>
+            <button type="button" title="Align Center" aria-label="Align center" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_align_center</span>
+            </button>
+            <button type="button" title="Align Right" aria-label="Align right" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_align_right</span>
+            </button>
+            <button type="button" title="Bullet List" aria-label="Bullet list" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_list_bulleted</span>
+            </button>
+            <button type="button" title="Numbered List" aria-label="Numbered list" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_list_numbered</span>
+            </button>
+            <span class="w-px h-3.5 bg-border-subtle mx-1" aria-hidden="true"></span>
+            <button type="button" title="Insert Link" aria-label="Insert link" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">link</span>
+            </button>
+            <button type="button" title="Insert Image" aria-label="Insert image" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">image</span>
+            </button>
+            <button type="button" title="Insert Table" aria-label="Insert table" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">table_chart</span>
+            </button>
+            <button type="button" title="Clear Formatting" aria-label="Clear formatting" class="w-5 h-5 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">format_clear</span>
+            </button>
+          </div>
+
+          <!-- Rich Text Editor Content -->
+          <div class="flex-1 px-xl py-lg flex flex-col justify-between bg-canvas">
+            <div class="flex flex-col gap-lg">
+              <div class="flex flex-col gap-sm">
+                <h1 data-design-text-token="headline-xl-mobile" class="font-headline text-headline-xl-mobile font-bold text-text-primary text-balance">
+                  Release Checklist — Sync Engine v1.2
+                </h1>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+                  Local-first buffer writes <mark class="px-1 py-0.5 rounded-sm bg-status-pending/20 text-text-primary border-b border-status-pending/60">complete offline before remote reconciliation runs</mark>. Keep external cloud connectors isolated and prompt users before resolving conflicting edits.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-sm">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm font-semibold text-text-primary">
+                  Verification Tasks
+                </h2>
+                <div class="flex flex-col gap-sm">
+                  <label class="flex items-start gap-sm">
+                    <span class="mt-0.5 w-4 h-4 rounded-sm bg-accent-blue border border-accent-blue flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[12px] text-text-primary" aria-hidden="true">check</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted line-through">
+                      Flush local buffer automatically after idle window
+                    </span>
+                  </label>
+                  <label class="flex items-start gap-sm">
+                    <span class="mt-0.5 w-4 h-4 rounded-sm bg-accent-blue border border-accent-blue flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[12px] text-text-primary" aria-hidden="true">check</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted line-through">
+                      Map all 7 canonical sync status labels cleanly
+                    </span>
+                  </label>
+                  <label class="flex items-start gap-sm">
+                    <span class="mt-0.5 w-4 h-4 rounded-sm bg-surface-sunken border border-border-subtle shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">
+                      Verify <strong class="font-semibold text-text-primary">Conflict Resolution</strong> modal (Keep Local / Cloud / Both / Merge)
+                    </span>
+                  </label>
+                  <label class="flex items-start gap-sm">
+                    <span class="mt-0.5 w-4 h-4 rounded-sm bg-surface-sunken border border-border-subtle shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">
+                      Complete Dropbox and Nextcloud OAuth scope checks
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="border border-border-subtle rounded-md overflow-hidden">
+                <div class="grid grid-cols-[148px_1fr] bg-surface border-b border-border-subtle px-md py-xs font-label text-label-sm text-text-primary">
+                  <span data-design-text-token="label-sm">Status</span>
+                  <span data-design-text-token="label-sm">Behavior</span>
+                </div>
+                <div class="divide-y divide-border-subtle">
+                  <div class="grid grid-cols-[148px_1fr] items-center px-md py-xs gap-sm">
+                    <span class="inline-flex items-center gap-xs">
+                      <span class="w-1.5 h-1.5 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Saved Locally</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Persisted offline on device storage</span>
+                  </div>
+                  <div class="grid grid-cols-[148px_1fr] items-center px-md py-xs gap-sm">
+                    <span class="inline-flex items-center gap-xs">
+                      <span class="w-1.5 h-1.5 rounded-full bg-status-pending shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Pending Sync</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Queued until network resumes</span>
+                  </div>
+                  <div class="grid grid-cols-[148px_1fr] items-center px-md py-xs gap-sm">
+                    <span class="inline-flex items-center gap-xs">
+                      <span class="w-1.5 h-1.5 rounded-full bg-status-conflict shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Conflict Detected</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Paused until user picks resolution</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-md flex justify-end">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">184 words · 1 min read</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vertical Resizable Split Divider (Rich Text / TypeScript) -->
+        <div role="separator" aria-orientation="vertical" aria-label="Resize editor panes" title="Drag to resize panes" class="relative w-px bg-border-subtle hover:bg-accent-blue cursor-col-resize flex items-center justify-center group transition-colors duration-state-change">
+          <div class="absolute z-10 w-2 h-7 rounded-full bg-surface border border-border-subtle group-hover:border-accent-blue flex items-center justify-center transition-colors duration-state-change">
+            <span class="w-0.5 h-3 rounded-full bg-text-muted group-hover:bg-accent-blue transition-colors duration-state-change" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <!-- Middle Editor Pane (50%: sync-engine.ts) -->
+        <section class="flex flex-col min-w-0" aria-label="Code editor: sync-engine.ts">
+          <!-- Row 1: Compact Header -->
+          <div class="min-h-8 bg-surface border-b border-border-subtle px-sm flex items-center justify-between gap-sm" aria-label="TypeScript editor header">
+            <button type="button" class="h-6 px-sm rounded bg-surface-sunken border border-border-subtle inline-flex items-center gap-1 font-mono text-mono-xs text-text-primary hover:border-text-muted/40 transition-colors duration-state-change">
+              <span data-design-text-token="mono-xs">TypeScript</span>
+              <span class="material-symbols-outlined text-[13px] text-text-muted" aria-hidden="true">expand_more</span>
+            </button>
+            <button type="button" title="Encoding &amp; Line Ending" aria-label="Select encoding and line ending" class="h-6 px-sm rounded bg-surface-sunken border border-border-subtle hover:bg-surface-active inline-flex items-center font-mono text-mono-xs text-text-primary transition-colors duration-state-change">
+              <span data-design-text-token="mono-xs">UTF-8 | LF</span>
+            </button>
+          </div>
+
+          <!-- Row 2: Dedicated TypeScript & Notepad++ Icon Toolbar -->
+          <div class="min-h-8 bg-surface border-b border-border-subtle px-sm flex items-center gap-1 text-text-primary" aria-label="TypeScript file and Notepad++ utility toolbar">
+            <button type="button" title="New File (Ctrl+N)" aria-label="New file" class="w-6 h-6 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">note_add</span>
+            </button>
+            <button type="button" title="Open File (Ctrl+O)" aria-label="Open file" class="w-6 h-6 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">folder_open</span>
+            </button>
+            <button type="button" title="Save File (Ctrl+S)" aria-label="Save file" class="w-6 h-6 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">save</span>
+            </button>
+            <span class="w-px h-3.5 bg-border-subtle mx-1" aria-hidden="true"></span>
+            <button type="button" title="Undo (Ctrl+Z)" aria-label="Undo" class="w-6 h-6 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">undo</span>
+            </button>
+            <button type="button" title="Redo (Ctrl+Y)" aria-label="Redo" class="w-6 h-6 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">redo</span>
+            </button>
+            <span class="w-px h-3.5 bg-border-subtle mx-1" aria-hidden="true"></span>
+            <button type="button" title="Find &amp; Replace (Ctrl+H)" aria-label="Find and replace" class="w-6 h-6 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">search</span>
+            </button>
+            <button type="button" title="Regex (.*)" aria-label="Toggle regular expression" class="h-6 px-1.5 rounded hover:bg-surface-active inline-flex items-center justify-center font-mono text-mono-xs transition-colors duration-state-change">
+              <span data-design-text-token="mono-xs">.*</span>
+            </button>
+            <button type="button" title="Match Case (Aa)" aria-label="Match case" class="h-6 px-1.5 rounded hover:bg-surface-active inline-flex items-center justify-center font-mono text-mono-xs transition-colors duration-state-change">
+              <span data-design-text-token="mono-xs">Aa</span>
+            </button>
+            <button type="button" title="Word Wrap" aria-label="Toggle word wrap" class="w-6 h-6 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wrap_text</span>
+            </button>
+            <button type="button" title="Show/Hide Invisible Characters" aria-label="Toggle invisible characters" class="h-6 px-1.5 rounded hover:bg-surface-active inline-flex items-center justify-center font-mono text-mono-xs transition-colors duration-state-change">
+              <span data-design-text-token="mono-xs">¶</span>
+            </button>
+            <button type="button" title="Record Macro" aria-label="Record macro" class="w-6 h-6 rounded hover:bg-surface-active inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">fiber_manual_record</span>
+            </button>
+          </div>
+
+          <div class="flex-1 bg-canvas font-mono text-mono-sm overflow-hidden flex flex-col py-md">
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">1</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-muted truncate">// Local-first sync reconciliation engine</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">2</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"><span class="material-symbols-outlined text-[11px] text-text-muted/60">expand_more</span></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary"><span style="color: #60A5FA;">export type</span> <span style="color: #FCD34D;">SyncStatus</span> =</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">3</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-muted">  | <span style="color: #86EFAC;">&#39;Saved Locally&#39;</span></span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">4</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-muted">  | <span style="color: #86EFAC;">&#39;Saving&#39;</span></span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">5</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-muted">  | <span style="color: #86EFAC;">&#39;Pending Sync&#39;</span></span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">6</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-muted">  | <span style="color: #86EFAC;">&#39;Syncing&#39;</span></span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">7</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-muted">  | <span style="color: #86EFAC;">&#39;Synced&#39;</span></span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">8</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-muted">  | <span style="color: #86EFAC;">&#39;Sync Error&#39;</span></span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">9</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-muted">  | <span style="color: #86EFAC;">&#39;Conflict Detected&#39;</span>;</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">10</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6"> </span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">11</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"><span class="material-symbols-outlined text-[11px] text-text-muted/60">expand_more</span></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary"><span style="color: #60A5FA;">export interface</span> <span style="color: #FCD34D;">SyncResult</span> {</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">12</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre">  status: <span style="color: #FCD34D;">SyncStatus</span>;</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6 bg-surface">
+              <span class="bg-surface-sunken pr-1 text-right text-text-primary font-mono text-mono-xs leading-6 tabular-nums select-none">13</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre">  revId: <span style="color: #FCD34D;">string</span>;<span class="inline-block w-[1.5px] h-4 bg-accent-blue align-middle ml-0.5" aria-hidden="true"></span></span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">14</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre">  updatedAt: <span style="color: #FCD34D;">number</span>;</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">15</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary">}</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">16</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6"> </span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">17</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"><span class="material-symbols-outlined text-[11px] text-text-muted/60">expand_more</span></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary truncate"><span style="color: #60A5FA;">export async function</span> syncDocument(docId: <span style="color: #FCD34D;">string</span>) {</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">18</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre truncate">  <span style="color: #60A5FA;">const</span> local = <span style="color: #60A5FA;">await</span> readLocalBuffer(docId);</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">19</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"><span class="material-symbols-outlined text-[11px] text-text-muted/60">expand_more</span></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre">  <span style="color: #60A5FA;">if</span> (!navigator.onLine) {</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">20</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre truncate">    <span style="color: #60A5FA;">return</span> { status: <span style="color: #86EFAC;">&#39;Pending Sync&#39;</span>, revId };</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">21</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre">  }</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">22</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre truncate">  <span style="color: #60A5FA;">const</span> remote = <span style="color: #60A5FA;">await</span> fetchRemoteMeta(docId);</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">23</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"><span class="material-symbols-outlined text-[11px] text-text-muted/60">expand_more</span></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre truncate">  <span style="color: #60A5FA;">if</span> (remote.hash !== local.baseHash) {</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">24</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre truncate">    <span style="color: #60A5FA;">return</span> { status: <span style="color: #86EFAC;">&#39;Conflict Detected&#39;</span> };</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">25</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre">  }</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">26</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary whitespace-pre">  <span style="color: #60A5FA;">return</span> pushRevision(docId, local);</span>
+            </div>
+            <div class="grid grid-cols-[32px_18px_1fr] items-center leading-6">
+              <span class="bg-surface-sunken pr-1 text-right text-text-muted font-mono text-mono-xs leading-6 tabular-nums select-none">27</span>
+              <span class="bg-surface-sunken border-r border-border-subtle h-full flex items-center justify-center select-none" aria-hidden="true"></span>
+              <span class="pl-sm font-mono text-mono-sm leading-6 text-text-primary">}</span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Slim Collapsed Bottom IDE Strip -->
+      <div class="min-h-8 bg-surface border-t border-border-subtle px-md flex items-center justify-between gap-sm" aria-label="Bottom panel tabs">
+        <div class="flex items-center gap-md font-mono text-mono-xs text-text-muted">
+          <span data-design-text-token="mono-xs">Problems (0)</span>
+          <span data-design-text-token="mono-xs">Terminal</span>
+          <span data-design-text-token="mono-xs">Debug Console</span>
+          <span data-design-text-token="mono-xs">Git main</span>
+          <span data-design-text-token="mono-xs">Extensions</span>
+        </div>
+        <div class="inline-flex items-center gap-xs font-mono text-mono-xs text-text-muted shrink-0">
+          <span data-design-text-token="mono-xs">LSP: Idle</span>
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">expand_less</span>
+        </div>
+      </div>
+
+      <!-- Bottom Status Bar -->
+      <footer class="min-h-6 bg-surface-sunken border-t border-border-subtle px-md flex items-center justify-between gap-sm font-mono text-mono-xs text-text-muted" aria-label="Editor status bar">
+        <div class="flex items-center gap-sm">
+          <span class="inline-flex items-center gap-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">Online</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span class="inline-flex items-center gap-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-status-pending shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">Pending Sync</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-sm shrink-0">
+          <span data-design-text-token="mono-xs" class="tabular-nums">Ln 13, Col 16</span>
+          <span aria-hidden="true">·</span>
+          <span data-design-text-token="mono-xs">Spaces: 2</span>
+          <span aria-hidden="true">·</span>
+          <span data-design-text-token="mono-xs">UTF-8</span>
+          <span aria-hidden="true">·</span>
+          <span data-design-text-token="mono-xs">LF</span>
+          <span aria-hidden="true">·</span>
+          <span data-design-text-token="mono-xs">Built-in: OFF · BYOK: ON</span>
+        </div>
+      </footer>
+
+    </div>
+
+    <!-- Vertical Resizable Split Divider (Editor / AI Assistant) -->
+    <div role="separator" aria-orientation="vertical" aria-label="Resize AI Assistant panel" title="Drag to resize panel" class="relative w-px shrink-0 bg-border-subtle hover:bg-accent-blue cursor-col-resize flex items-center justify-center group transition-colors duration-state-change">
+      <div class="absolute z-10 w-2 h-7 rounded-full bg-surface border border-border-subtle group-hover:border-accent-blue flex items-center justify-center transition-colors duration-state-change">
+        <span class="w-0.5 h-3 rounded-full bg-text-muted group-hover:bg-accent-blue transition-colors duration-state-change" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <!-- 3. Right AI Drawer (~360px wide) -->
+    <aside class="w-[360px] shrink-0 bg-surface flex flex-col justify-between min-h-[1024px]" aria-label="AI Drawer and Activity Center" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- Top Fixed Drawer Sections -->
+      <div class="flex flex-col shrink-0">
+        <!-- Drawer Header (~48px) -->
+        <div class="min-h-[48px] px-md border-b border-border-subtle flex items-center justify-between gap-sm">
+          <!-- Segmented 3-layer AI switcher -->
+          <div class="p-0.5 rounded-md bg-surface-sunken border border-border-subtle inline-flex items-center gap-0.5" role="tablist" aria-label="AI mode">
+            <button type="button" role="tab" aria-selected="false" class="px-sm py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Assistant</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="px-sm py-xs rounded-sm text-text-muted hover:text-text-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Editor</span>
+            </button>
+            <button type="button" role="tab" aria-selected="true" class="px-sm py-xs rounded-sm bg-surface-active text-text-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Agent</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-xs shrink-0">
+            <button type="button" aria-label="AI Activity Center" title="AI Activity Center" class="w-7 h-7 rounded hover:bg-surface-active flex items-center justify-center text-text-muted hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">schedule</span>
+            </button>
+            <button type="button" aria-label="Close AI Drawer" class="w-7 h-7 rounded hover:bg-surface-active flex items-center justify-center text-text-muted hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Source & Provider Bar -->
+        <div class="px-md py-sm bg-canvas border-b border-border-subtle flex items-center justify-between gap-xs">
+          <div class="flex items-center gap-xs shrink-0">
+            <button type="button" class="px-2 py-0.5 rounded bg-surface border border-border-subtle inline-flex items-center gap-1 font-mono text-mono-xs text-text-primary whitespace-nowrap">
+              <span data-design-text-token="mono-xs">BYOK · Gemini</span>
+              <span class="material-symbols-outlined text-[13px] text-text-muted" aria-hidden="true">expand_more</span>
+            </button>
+            <span data-design-text-token="mono-xs" class="px-1.5 py-0.5 rounded-sm bg-surface-active border border-border-subtle font-mono text-mono-xs text-text-muted whitespace-nowrap">Pinned</span>
+            <span data-design-text-token="mono-xs" class="px-1.5 py-0.5 rounded-sm border border-status-online/60 font-mono text-mono-xs text-status-online whitespace-nowrap">Free</span>
+          </div>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted shrink-0 whitespace-nowrap">Built-in: OFF</span>
+        </div>
+
+        <!-- Context Chips Strip -->
+        <div class="px-md py-sm border-b border-border-subtle flex flex-col gap-xs">
+          <div class="flex flex-wrap items-center gap-xs">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted mr-0.5">CTX</span>
+            <span class="px-1.5 py-0.5 rounded bg-canvas border border-border-subtle inline-flex items-center gap-xs font-mono text-mono-xs text-text-primary">
+              <span data-design-text-token="mono-xs">@release-checklist.md</span>
+              <button type="button" aria-label="Remove release-checklist.md" class="text-text-muted hover:text-text-primary">×</button>
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-canvas border border-border-subtle inline-flex items-center gap-xs font-mono text-mono-xs text-text-primary">
+              <span data-design-text-token="mono-xs">@sync-engine.ts:17-27</span>
+              <button type="button" aria-label="Remove sync-engine.ts" class="text-text-muted hover:text-text-primary">×</button>
+            </span>
+            <button type="button" class="px-1.5 py-0.5 rounded bg-surface-active hover:bg-surface-active/80 border border-border-subtle font-mono text-mono-xs text-text-muted hover:text-text-primary">
+              <span data-design-text-token="mono-xs">+ Add</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-xs text-text-muted font-mono text-mono-xs">
+            <span class="material-symbols-outlined text-[12px]" aria-hidden="true">lock</span>
+            <span data-design-text-token="mono-xs">Secrets excluded automatically</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrollable Drawer Body -->
+      <div class="flex-1 min-h-0 px-md py-sm flex flex-col gap-sm overflow-y-auto">
+        <!-- User Prompt Bubble -->
+        <div class="bg-surface-active border border-border-subtle rounded-lg px-md py-xs">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary text-pretty">
+            Add conflict retry guard in sync-engine.ts and update the release checklist.
+          </p>
+        </div>
+
+        <!-- Agent Plan Card -->
+        <div class="bg-canvas border border-border-subtle rounded-lg p-sm flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="inline-flex items-center gap-xs font-mono text-mono-xs text-status-pending">
+              <span class="w-2 h-2 rounded-full bg-status-pending shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="mono-xs">NEEDS APPROVAL</span>
+            </span>
+            <div class="flex items-center gap-xs">
+              <button type="button" class="px-sm py-0.5 rounded bg-surface border border-border-subtle hover:bg-surface-active font-mono text-mono-xs text-text-muted hover:text-text-primary">
+                <span data-design-text-token="mono-xs">Pause</span>
+              </button>
+              <button type="button" class="px-sm py-0.5 rounded bg-surface border border-border-subtle hover:bg-surface-active font-mono text-mono-xs text-text-muted hover:text-text-primary">
+                <span data-design-text-token="mono-xs">Stop</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[15px] text-status-online shrink-0" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Inspect syncDocument() conflict branch</span>
+            </div>
+            <div class="flex items-center gap-sm">
+              <span class="w-3.5 h-3.5 rounded-full border-2 border-status-pending shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Propose retry guard diff in sync-engine.ts</span>
+            </div>
+            <div class="flex items-center gap-sm">
+              <span class="w-3.5 h-3.5 rounded-full border border-text-muted/50 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Sync task status in release-checklist.md</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Diff Preview Card -->
+        <div class="bg-surface-sunken border border-border-subtle rounded-lg overflow-hidden shrink-0">
+          <!-- Mini File Header -->
+          <div class="bg-surface border-b border-border-subtle px-sm py-xs flex items-center justify-between font-mono text-mono-xs">
+            <span data-design-text-token="mono-xs" class="text-text-primary">sync-engine.ts</span>
+            <span class="inline-flex items-center gap-sm tabular-nums">
+              <span data-design-text-token="mono-xs" class="text-status-online">+3</span>
+              <span data-design-text-token="mono-xs" style="color: #F87171;">-1</span>
+            </span>
+          </div>
+
+          <!-- 4 Compact Diff Lines -->
+          <div class="py-xs font-mono text-mono-xs leading-4">
+            <div class="px-sm text-text-primary whitespace-pre overflow-hidden" style="background-color: #2A191B;">-  if (remote.hash !== local.baseHash) {</div>
+            <div class="px-sm text-text-primary whitespace-pre overflow-hidden" style="background-color: #122117;">+  if (remote.hash !== local.baseHash &amp;&amp; !opts.retry) {</div>
+            <div class="px-sm text-text-primary whitespace-pre overflow-hidden" style="background-color: #122117;">+    await flushLocalSnapshot(docId);</div>
+            <div class="px-sm text-text-primary whitespace-pre overflow-hidden" style="background-color: #122117;">+    return { status: &#39;Conflict Detected&#39;, revId };</div>
+          </div>
+
+          <!-- Action Buttons Row -->
+          <div class="border-t border-border-subtle px-sm py-xs bg-surface flex items-center gap-xs">
+            <button type="button" class="px-sm py-xs rounded bg-accent-blue-hover hover:bg-accent-blue-hover/90 font-label text-label-sm text-text-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Approve &amp; Apply</span>
+            </button>
+            <button type="button" class="px-sm py-xs rounded bg-surface-active hover:bg-surface-active/80 border border-border-subtle font-label text-label-sm text-text-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Revise</span>
+            </button>
+            <button type="button" class="px-sm py-xs rounded border border-border-subtle hover:bg-surface-active font-label text-label-sm text-text-muted hover:text-text-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Reject</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Composer Area (Pinned) -->
+      <div class="px-md pt-sm pb-md border-t border-border-subtle bg-surface shrink-0 flex flex-col gap-sm">
+        <!-- Single Horizontal Row of Quick Action Pills -->
+        <div class="flex items-center gap-xs overflow-x-auto whitespace-nowrap">
+          <button type="button" class="px-sm py-0.5 rounded-full bg-surface-active/80 border border-border-subtle hover:border-text-muted/50 font-label text-label-sm text-text-muted hover:text-text-primary shrink-0 transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Explain</span>
+          </button>
+          <button type="button" class="px-sm py-0.5 rounded-full bg-surface-active/80 border border-border-subtle hover:border-text-muted/50 font-label text-label-sm text-text-muted hover:text-text-primary shrink-0 transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Refactor</span>
+          </button>
+          <button type="button" class="px-sm py-0.5 rounded-full bg-surface-active/80 border border-border-subtle hover:border-text-muted/50 font-label text-label-sm text-text-muted hover:text-text-primary shrink-0 transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Fix</span>
+          </button>
+        </div>
+
+        <!-- Spacious Rounded Composer Card -->
+        <div class="border flex flex-col gap-sm" style="border-radius: 10px; background-color: #1e2128; border-color: #323742; padding: 10px 12px;">
+          <input type="text" placeholder="Ask AI or type @ to add context..." aria-label="Ask AI" class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-text-primary placeholder:text-text-muted focus:ring-0">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-xs">
+              <button type="button" title="Mention file or context (@)" aria-label="Mention file or context" class="w-6 h-6 rounded hover:bg-surface-active text-text-muted hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">alternate_email</span>
+              </button>
+              <button type="button" title="Attach file" aria-label="Attach file" class="w-6 h-6 rounded hover:bg-surface-active text-text-muted hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">attach_file</span>
+              </button>
+              <button type="button" title="Add image" aria-label="Add image" class="w-6 h-6 rounded hover:bg-surface-active text-text-muted hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">image</span>
+              </button>
+            </div>
+            <button type="button" aria-label="Send prompt" class="w-7 h-7 rounded-full bg-accent-blue hover:bg-accent-blue-hover text-white inline-flex items-center justify-center shrink-0 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-white" aria-hidden="true">arrow_upward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — 02 Onboarding</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="min-h-[1024px] w-full bg-canvas flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Minimal Utility Bar -->
+    <header class="w-full px-3xl min-h-[52px] py-sm bg-canvas border-b border-border-subtle flex items-center justify-between">
+      <div class="flex items-center gap-md">
+        <!-- Brand Mark: #3B82F6 rounded-square with cloud + folded page + ++ -->
+        <div class="w-7 h-7 rounded bg-accent-blue flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 14.5H14.2C15.75 14.5 17 13.25 17 11.7C17 10.3 15.98 9.14 14.64 8.94C14.15 6.69 12.15 5 9.75 5C7.15 5 5.02 7 4.78 9.54C3.48 9.85 2.5 11.02 2.5 12.42C2.5 13.57 3.84 14.5 5.5 14.5Z" stroke="#F3F4F6" stroke-width="1.4" stroke-linejoin="round"></path>
+            <path d="M8 8.5H10.5L12 10V13H8V8.5Z" fill="#3B82F6" stroke="#F3F4F6" stroke-width="1.2" stroke-linejoin="round"></path>
+            <path d="M13.2 6.2H15.2M14.2 5.2V7.2" stroke="#F3F4F6" stroke-width="1.2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tracking-tight">Cloud Note</span>
+        <!-- COMPONENT: badge-status -->
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-full bg-surface border border-border-subtle text-text-muted font-mono text-mono-xs">
+          <span data-design-text-token="mono-xs">SETUP</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-lg">
+        <!-- Language Switcher Segmented Pill -->
+        <!-- COMPONENT: tabs-compact -->
+        <div data-component-id="tabs-compact" data-component-type="tabs" data-component-variant="horizontal" class="inline-flex items-center p-xs rounded bg-surface border border-border-subtle gap-xs" role="tablist" aria-label="Language switcher">
+          <button type="button" role="tab" data-lang="en" aria-selected="true" class="px-sm py-xs rounded-sm bg-surface-active text-text-primary font-mono text-mono-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="mono-xs">EN</span>
+          </button>
+          <button type="button" role="tab" data-lang="id" aria-selected="false" class="px-sm py-xs rounded-sm text-text-muted hover:text-text-primary font-mono text-mono-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="mono-xs">ID</span>
+          </button>
+        </div>
+
+        <button type="button" class="font-label text-label-md text-text-muted hover:text-text-primary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Skip for now</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Centered Setup Area -->
+    <main class="w-full max-w-[920px] mx-auto px-xl py-lg flex-1 flex flex-col justify-center gap-lg">
+
+      <!-- 1. Compact Heading Block -->
+      <div class="flex flex-col gap-xs">
+        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-accent-blue">
+          FIRST-TIME SETUP · OPTIONAL
+        </span>
+        <h1 data-design-text-token="headline-xl-mobile" class="font-headline text-headline-xl-mobile text-text-primary text-balance">
+          Set up your Cloud Note workspace
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+          Choose your starting layout, storage, and AI preference. You can change any of these later in Settings.
+        </p>
+      </div>
+
+      <!-- 2. Single Unified Setup Container -->
+      <section class="w-full bg-surface border border-border-subtle rounded-lg p-xl flex flex-col gap-lg" aria-label="Workspace setup options">
+
+        <!-- Section 1: How will you use Cloud Note? -->
+        <div class="flex flex-col gap-md">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+            How will you use Cloud Note?
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-md" role="radiogroup" aria-label="Starting layout">
+            <!-- Card 1: Notepad -->
+            <button type="button" role="radio" aria-checked="false" data-layout-card="notepad" class="relative text-left rounded-md bg-canvas hover:bg-surface-active/60 border border-border-subtle p-md flex flex-col gap-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span data-check-badge class="hidden absolute top-md right-md w-4 h-4 rounded-full bg-accent-blue items-center justify-center" aria-hidden="true">
+                <span class="material-symbols-outlined text-[12px] text-text-primary">check</span>
+              </span>
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">description</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Notepad</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+                Rich Text, Markdown, and Plain Text notes
+              </p>
+            </button>
+
+            <!-- Card 2: Code Editor -->
+            <button type="button" role="radio" aria-checked="false" data-layout-card="code" class="relative text-left rounded-md bg-canvas hover:bg-surface-active/60 border border-border-subtle p-md flex flex-col gap-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span data-check-badge class="hidden absolute top-md right-md w-4 h-4 rounded-full bg-accent-blue items-center justify-center" aria-hidden="true">
+                <span class="material-symbols-outlined text-[12px] text-text-primary">check</span>
+              </span>
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">code</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Code Editor</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+                Syntax highlighting, Find/Replace, and projects
+              </p>
+            </button>
+
+            <!-- Card 3: Both (Split View) — SELECTED -->
+            <button type="button" role="radio" aria-checked="true" data-layout-card="split" class="relative text-left rounded-md bg-surface-active border border-accent-blue p-md flex flex-col gap-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span data-check-badge class="inline-flex absolute top-md right-md w-4 h-4 rounded-full bg-accent-blue items-center justify-center" aria-hidden="true">
+                <span class="material-symbols-outlined text-[12px] text-text-primary">check</span>
+              </span>
+              <div class="flex items-center gap-sm pr-xl">
+                <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">vertical_split</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Both (Split View)</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+                Side-by-side notes and code workspace
+              </p>
+              <div class="pt-xs">
+                <span data-design-text-token="mono-xs" class="inline-flex items-center px-sm py-0.5 rounded-sm bg-canvas border border-border-subtle text-text-muted font-mono text-mono-xs">
+                  RECOMMENDED
+                </span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Compact inline sub-row: Default note mode -->
+          <div class="flex flex-wrap items-center gap-md pt-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Default note mode:</span>
+            <div class="inline-flex flex-wrap items-center gap-sm" role="radiogroup" aria-label="Default note mode">
+              <button type="button" role="radio" aria-checked="false" data-note-mode="richtext" class="px-md py-xs rounded-full bg-canvas border border-border-subtle text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Rich Text</span>
+              </button>
+              <button type="button" role="radio" aria-checked="true" data-note-mode="markdown" class="px-md py-xs rounded-full bg-surface-active border border-accent-blue text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Markdown</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-note-mode="plaintext" class="px-md py-xs rounded-full bg-canvas border border-border-subtle text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Plain Text</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="h-px w-full bg-border-subtle" aria-hidden="true"></div>
+
+        <!-- Section 2: Where should your files live first? -->
+        <div class="flex flex-col gap-md">
+          <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+            Where should your files live first?
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-md" role="radiogroup" aria-label="Primary file storage">
+            <!-- Card 1: Local Only — SELECTED -->
+            <button type="button" role="radio" aria-checked="true" data-storage-card="local" class="relative text-left rounded-md bg-surface-active border border-accent-blue p-md flex flex-col justify-between gap-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span data-check-badge class="inline-flex absolute top-md right-md w-4 h-4 rounded-full bg-accent-blue items-center justify-center" aria-hidden="true">
+                <span class="material-symbols-outlined text-[12px] text-text-primary">check</span>
+              </span>
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">laptop_mac</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Local Only</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+                  Fast offline editing on this device. No cloud required.
+                </p>
+              </div>
+              <div class="inline-flex items-center gap-sm pt-xs">
+                <span class="w-2 h-2 rounded-full bg-status-online" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Offline-ready</span>
+              </div>
+            </button>
+
+            <!-- Card 2: Built-in Cloud -->
+            <button type="button" role="radio" aria-checked="false" data-storage-card="builtin" class="relative text-left rounded-md bg-canvas hover:bg-surface-active/60 border border-border-subtle p-md flex flex-col justify-between gap-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span data-check-badge class="hidden absolute top-md right-md w-4 h-4 rounded-full bg-accent-blue items-center justify-center" aria-hidden="true">
+                <span class="material-symbols-outlined text-[12px] text-text-primary">check</span>
+              </span>
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">cloud</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Built-in Cloud</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+                  Optional sync when signed in to your account.
+                </p>
+              </div>
+              <div class="inline-flex items-center gap-sm pt-xs">
+                <span class="w-2 h-2 rounded-full bg-status-pending" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Configure later</span>
+              </div>
+            </button>
+
+            <!-- Card 3: External Cloud -->
+            <button type="button" role="radio" aria-checked="false" data-storage-card="external" class="relative text-left rounded-md bg-canvas hover:bg-surface-active/60 border border-border-subtle p-md flex flex-col justify-between gap-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span data-check-badge class="hidden absolute top-md right-md w-4 h-4 rounded-full bg-accent-blue items-center justify-center" aria-hidden="true">
+                <span class="material-symbols-outlined text-[12px] text-text-primary">check</span>
+              </span>
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">cloud_sync</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">External Cloud</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+                  Google Drive, OneDrive, Dropbox, or Nextcloud.
+                </p>
+              </div>
+              <div class="inline-flex items-center gap-sm pt-xs">
+                <span class="w-2 h-2 rounded-full bg-status-pending" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Connect in Settings</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="h-px w-full bg-border-subtle" aria-hidden="true"></div>
+
+        <!-- Section 3: AI Mode (completely optional) -->
+        <div class="flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+              AI Mode (completely optional)
+            </h2>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+              Core editors work fully without AI
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+            <!-- AI Card 1: Built-in AI -->
+            <button type="button" data-ai-card="builtin" aria-pressed="false" class="text-left rounded-md bg-canvas hover:bg-surface-active/60 border border-border-subtle p-md flex flex-col gap-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">auto_awesome</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Built-in AI</span>
+                </div>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-muted">
+                  OPTIONAL · SEPARATE
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+                Platform-managed assistant when enabled by service settings. No key required.
+              </p>
+            </button>
+
+            <!-- AI Card 2: BYOK (Your API Key) -->
+            <button type="button" data-ai-card="byok" aria-pressed="false" class="text-left rounded-md bg-canvas hover:bg-surface-active/60 border border-border-subtle p-md flex flex-col gap-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">key</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">BYOK (Your API Key)</span>
+                </div>
+                <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-muted">
+                  FREE TO CONFIGURE
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted text-pretty">
+                Connect your own provider API keys directly in Settings. Never mixed with Built-in AI.
+              </p>
+            </button>
+          </div>
+
+          <!-- Subtle Checkbox Row -->
+          <label class="inline-flex items-center gap-sm cursor-pointer select-none pt-xs">
+            <input id="ai-off-checkbox" type="checkbox" checked class="w-4 h-4 rounded-sm bg-surface-sunken border-border-subtle text-accent-blue focus:ring-accent-blue focus:ring-offset-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+              Start with AI turned off for now (enable anytime from the workspace or Settings)
+            </span>
+          </label>
+        </div>
+
+        <!-- Container Footer Action Row -->
+        <div class="border-t border-border-subtle pt-lg flex flex-col sm:flex-row items-center justify-between gap-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+            Free First · No ads · No forced subscriptions
+          </span>
+
+          <div class="flex items-center gap-md">
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-surface-active hover:bg-border-subtle border border-border-subtle text-text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span data-design-text-token="label-md">Skip for now</span>
+            </button>
+
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-accent-blue hover:bg-accent-blue-hover text-text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              <span data-design-text-token="label-md">Continue to Home →</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Bottom Minimal Footer Line -->
+    <footer class="w-full px-3xl py-md text-center">
+      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+        All preferences stay editable in User Settings · Local files are never deleted when changing sync modes
+      </span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      // Language segmented pill toggle
+      const langButtons = document.querySelectorAll('[data-lang]');
+      langButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          langButtons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.classList.toggle('bg-surface-active', active);
+            b.classList.toggle('text-text-primary', active);
+            b.classList.toggle('text-text-muted', !active);
+          });
+        });
+      });
+
+      // Helper for selectable card groups
+      function wireCardGroup(selector, onSelect) {
+        const cards = document.querySelectorAll(selector);
+        cards.forEach((card) => {
+          card.addEventListener('click', () => {
+            cards.forEach((c) => {
+              const active = c === card;
+              c.setAttribute('aria-checked', active ? 'true' : 'false');
+              c.classList.toggle('bg-surface-active', active);
+              c.classList.toggle('border-accent-blue', active);
+              c.classList.toggle('bg-canvas', !active);
+              c.classList.toggle('border-border-subtle', !active);
+              const badge = c.querySelector('[data-check-badge]');
+              if (badge) {
+                badge.classList.toggle('hidden', !active);
+                badge.classList.toggle('inline-flex', active);
+              }
+            });
+            if (onSelect) onSelect(card);
+          });
+        });
+      }
+
+      wireCardGroup('[data-layout-card]');
+      wireCardGroup('[data-storage-card]');
+
+      // Default note mode chips
+      const notePills = document.querySelectorAll('[data-note-mode]');
+      notePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          notePills.forEach((p) => {
+            const active = p === pill;
+            p.setAttribute('aria-checked', active ? 'true' : 'false');
+            p.classList.toggle('bg-surface-active', active);
+            p.classList.toggle('border-accent-blue', active);
+            p.classList.toggle('text-text-primary', active);
+            p.classList.toggle('bg-canvas', !active);
+            p.classList.toggle('border-border-subtle', !active);
+            p.classList.toggle('text-text-muted', !active);
+          });
+        });
+      });
+
+      // Optional AI cards + checkbox sync
+      const aiCards = document.querySelectorAll('[data-ai-card]');
+      const aiOffCheckbox = document.getElementById('ai-off-checkbox');
+      aiCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const wasPressed = card.getAttribute('aria-pressed') === 'true';
+          aiCards.forEach((c) => {
+            const active = c === card && !wasPressed;
+            c.setAttribute('aria-pressed', active ? 'true' : 'false');
+            c.classList.toggle('bg-surface-active', active);
+            c.classList.toggle('border-accent-blue', active);
+            c.classList.toggle('bg-canvas', !active);
+            c.classList.toggle('border-border-subtle', !active);
+          });
+          const anySelected = Array.from(aiCards).some((c) => c.getAttribute('aria-pressed') === 'true');
+          aiOffCheckbox.checked = !anySelected;
+        });
+      });
+
+      aiOffCheckbox.addEventListener('change', () => {
+        if (aiOffCheckbox.checked) {
+          aiCards.forEach((c) => {
+            c.setAttribute('aria-pressed', 'false');
+            c.classList.remove('bg-surface-active', 'border-accent-blue');
+            c.classList.add('bg-canvas', 'border-border-subtle');
+          });
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

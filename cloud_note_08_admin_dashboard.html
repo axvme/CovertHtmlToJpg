@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Note — 08 Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#141518',
+        'surface': '#1C1E23',
+        'surface-sunken': '#101114',
+        'surface-active': '#24272F',
+        'border-subtle': '#2B2E36',
+        'accent-blue': '#3B82F6',
+        'accent-blue-hover': '#2563EB',
+        'text-primary': '#F3F4F6',
+        'text-muted': '#8E95A5',
+        'status-online': '#22C55E',
+        'status-pending': '#F59E0B',
+        'status-conflict': '#EF4444',
+        'code-keyword': '#60A5FA',
+        'code-type': '#38BDF8',
+        'code-fn': '#F3F4F6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '28px',
+        '3xl': '40px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body antialiased selection:bg-accent-blue/30 selection:text-text-primary">
+  <div class="min-h-[1024px] w-full bg-canvas flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Top Header Bar (~52px) -->
+    <header class="min-h-[52px] shrink-0 px-xl bg-surface border-b border-border-subtle flex items-center justify-between gap-lg" aria-label="Admin Dashboard header">
+      <!-- Left: Back to User Workspace + Title + Role Badge -->
+      <div class="flex items-center gap-md min-w-0 flex-wrap">
+        <a href="#" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-sunken border border-border-subtle hover:bg-surface-active text-text-muted hover:text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm">Back to User Workspace</span>
+        </a>
+        <div class="w-px h-4 bg-border-subtle shrink-0" aria-hidden="true"></div>
+        <h1 data-design-text-token="title-sm" class="font-headline text-title-sm text-text-primary shrink-0">
+          Admin Dashboard / Owner Control Center
+        </h1>
+        <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-surface-sunken border border-border-subtle font-mono text-mono-xs text-text-primary shrink-0">
+          <span class="material-symbols-outlined text-[13px] text-accent-blue" aria-hidden="true">admin_panel_settings</span>
+          <span data-design-text-token="mono-xs">Role: Owner</span>
+        </span>
+      </div>
+
+      <!-- Right: Maintenance Mode Pill + Theme Toggle + Owner Avatar -->
+      <div class="flex items-center gap-md shrink-0">
+        <span id="top-maintenance-pill" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-sunken border border-border-subtle">
+          <span id="top-maintenance-dot" class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+          <span id="top-maintenance-text" data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-primary">Maintenance Mode: OFF</span>
+        </span>
+        <button type="button" aria-label="Toggle theme" title="Toggle Dark / Light mode" class="w-8 h-8 rounded border border-border-subtle bg-canvas hover:bg-surface-active text-text-muted hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+        </button>
+        <div aria-label="Owner profile AK" class="w-7 h-7 rounded-full bg-surface-active border border-border-subtle flex items-center justify-center font-label text-label-sm text-text-primary">
+          <span data-design-text-token="label-sm">AK</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Body: Left 12-Area Admin Sidebar + Main Content Area -->
+    <div class="flex-1 flex">
+
+      <!-- Left Vertical Admin Sidebar (12 PRD Admin Areas) -->
+      <aside class="w-[240px] shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between px-sm py-md" aria-label="Admin navigation">
+        <div class="flex flex-col gap-md">
+          <!-- Group: Core -->
+          <nav class="flex flex-col gap-0.5" aria-label="Core">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">CORE</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md">Overview</span>
+            </button>
+            <button type="button" aria-current="page" class="relative w-full flex items-center gap-md px-md py-1.5 rounded bg-surface-active text-text-primary font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-accent-blue" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-accent-blue" aria-hidden="true">smart_toy</span>
+              <span data-design-text-token="label-md">AI Management</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">toggle_on</span>
+              <span data-design-text-token="label-md">Feature Management</span>
+            </button>
+          </nav>
+
+          <!-- Group: Platform -->
+          <nav class="flex flex-col gap-0.5" aria-label="Platform">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">PLATFORM</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">cloud_queue</span>
+              <span data-design-text-token="label-md">Storage &amp; Cloud</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dns</span>
+              <span data-design-text-token="label-md">Infrastructure</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">group</span>
+              <span data-design-text-token="label-md">User Management</span>
+            </button>
+          </nav>
+
+          <!-- Group: Governance -->
+          <nav class="flex flex-col gap-0.5" aria-label="Governance">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">GOVERNANCE</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">shield_lock</span>
+              <span data-design-text-token="label-md">Security</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">hub</span>
+              <span data-design-text-token="label-md">Integration</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">build</span>
+              <span data-design-text-token="label-md">System &amp; Maintenance</span>
+            </button>
+          </nav>
+
+          <!-- Group: Insights & Roadmap -->
+          <nav class="flex flex-col gap-0.5" aria-label="Insights and Roadmap">
+            <span data-design-text-token="mono-xs" class="px-md pb-xs font-mono text-mono-xs uppercase text-text-muted">INSIGHTS &amp; ROADMAP</span>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">volunteer_activism</span>
+              <span data-design-text-token="label-md">Community &amp; Donation</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">analytics</span>
+              <span data-design-text-token="label-md">Analytics &amp; Reporting</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-md px-md py-1.5 rounded text-text-muted hover:text-text-primary hover:bg-surface-active/60 font-label text-label-md text-left transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">upcoming</span>
+              <span data-design-text-token="label-md">Future Management</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Admin Content Area -->
+      <main class="flex-1 min-w-0 px-xl py-lg bg-canvas">
+        <div class="max-w-[980px] mx-auto flex flex-col gap-lg">
+
+          <!-- 1. Privacy & Access Boundary Banner -->
+          <div class="px-md py-sm rounded-lg bg-surface border border-border-subtle flex items-center gap-md" role="note" aria-label="Least privilege and zero-access policy">
+            <span class="material-symbols-outlined text-[18px] text-accent-blue shrink-0" aria-hidden="true">shield_lock</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">
+              <span class="font-medium">Least Privilege &amp; Zero-Access Policy:</span> Owner/Admin cannot read private E2EE user content or view/extract user BYOK API keys.
+            </p>
+          </div>
+
+          <!-- 2. Overview Health Strip (4 Compact Metric Cards) -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md" aria-label="Overview health metrics">
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Product Health</span>
+              <div class="flex items-center gap-sm">
+                <span class="w-2 h-2 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">Operational</span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">All core services healthy</span>
+            </div>
+
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Active Users</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">142 registered</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">38 online right now</span>
+            </div>
+
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Free-Tier Alerts</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary tabular-nums">0 critical</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">No auto-billing active</span>
+            </div>
+
+            <div class="bg-surface border border-border-subtle rounded-lg p-md flex flex-col gap-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs uppercase text-text-muted">Community Donations</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">Transparan</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">Rp 0 / Target</span>
+            </div>
+          </section>
+
+          <!-- 3. Built-in AI Controls Card (Strictly Separated from BYOK) -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-labelledby="builtin-ai-heading">
+            <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-border-subtle">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">smart_toy</span>
+                <h2 id="builtin-ai-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                  Built-in AI Management (Owner Controlled)
+                </h2>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span id="builtin-master-label" data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Master Switch: OFF</span>
+                <button type="button" id="builtin-master-switch" role="switch" aria-checked="false" aria-label="Built-in AI Master Switch" data-admin-switch="builtin-master" class="relative w-10 h-5 rounded-full bg-surface-sunken border border-border-subtle transition-colors duration-state-change shrink-0">
+                  <span class="block w-3.5 h-3.5 rounded-full bg-text-muted translate-x-1 transition-transform duration-state-change"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub-switches Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+              <div class="px-md py-sm rounded-md bg-surface-sunken border border-border-subtle flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">Assistant</span>
+                <div class="flex items-center gap-xs">
+                  <span data-sub-label class="font-mono text-mono-xs text-text-muted">OFF</span>
+                  <button type="button" role="switch" aria-checked="false" aria-label="Built-in AI Assistant" data-admin-switch="sub" class="relative w-9 h-5 rounded-full bg-surface border border-border-subtle transition-colors duration-state-change shrink-0">
+                    <span class="block w-3 h-3 rounded-full bg-text-muted translate-x-1 transition-transform duration-state-change"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="px-md py-sm rounded-md bg-surface-sunken border border-border-subtle flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">Editor</span>
+                <div class="flex items-center gap-xs">
+                  <span data-sub-label class="font-mono text-mono-xs text-text-muted">OFF</span>
+                  <button type="button" role="switch" aria-checked="false" aria-label="Built-in AI Editor" data-admin-switch="sub" class="relative w-9 h-5 rounded-full bg-surface border border-border-subtle transition-colors duration-state-change shrink-0">
+                    <span class="block w-3 h-3 rounded-full bg-text-muted translate-x-1 transition-transform duration-state-change"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="px-md py-sm rounded-md bg-surface-sunken border border-border-subtle flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">Agent</span>
+                <div class="flex items-center gap-xs">
+                  <span data-sub-label class="font-mono text-mono-xs text-text-muted">OFF</span>
+                  <button type="button" role="switch" aria-checked="false" aria-label="Built-in AI Agent" data-admin-switch="sub" class="relative w-9 h-5 rounded-full bg-surface border border-border-subtle transition-colors duration-state-change shrink-0">
+                    <span class="block w-3 h-3 rounded-full bg-text-muted translate-x-1 transition-transform duration-state-change"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Configured Backend Providers (Vault) -->
+            <div class="p-md rounded-md bg-surface-sunken border border-border-subtle flex flex-col gap-sm">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs">
+                  <span class="material-symbols-outlined text-[16px] text-text-muted" aria-hidden="true">lock</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">
+                    Configured Backend Providers (Vault)
+                  </span>
+                </div>
+                <button type="button" id="add-provider-btn" class="inline-flex items-center gap-xs px-sm py-1 rounded border border-border-subtle bg-surface hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+                  <span data-design-text-token="label-sm">+ Add Provider</span>
+                </button>
+              </div>
+
+              <!-- 2 Compact Provider Rows -->
+              <div class="divide-y divide-border-subtle border border-border-subtle rounded-md bg-canvas overflow-hidden">
+                <!-- Row 1: Gemini -->
+                <div class="px-md py-sm flex flex-wrap items-center justify-between gap-md">
+                  <div class="flex flex-wrap items-center gap-md min-w-0">
+                    <div class="flex items-center gap-sm">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">Gemini</span>
+                      <span data-design-text-token="mono-xs" class="px-1.5 py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-muted">Priority: #1</span>
+                    </div>
+                    <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Default Model: gemini-2.5-flash</span>
+                    <span class="inline-flex items-center gap-1.5 font-mono text-mono-xs text-text-primary">
+                      <span class="w-1.5 h-1.5 rounded-full bg-status-online shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="mono-xs">Key Configured (Write-Only)</span>
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-sm shrink-0">
+                    <button type="button" data-vault-action="Tested Gemini (200 OK)" class="px-sm py-1 rounded border border-border-subtle bg-surface hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                      <span data-design-text-token="label-sm">Test</span>
+                    </button>
+                    <button type="button" data-vault-action="Gemini key rotation ready" class="px-sm py-1 rounded border border-border-subtle bg-surface hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                      <span data-design-text-token="label-sm">Update Key</span>
+                    </button>
+                    <div class="flex items-center gap-xs pl-xs">
+                      <span data-sub-label class="font-mono text-mono-xs text-status-online">ON</span>
+                      <button type="button" role="switch" aria-checked="true" aria-label="Toggle Gemini backend provider" data-admin-switch="sub" class="relative w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0">
+                        <span class="block w-3 h-3 rounded-full bg-text-primary translate-x-5 transition-transform duration-state-change"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Row 2: OpenRouter -->
+                <div class="px-md py-sm flex flex-wrap items-center justify-between gap-md">
+                  <div class="flex flex-wrap items-center gap-md min-w-0">
+                    <div class="flex items-center gap-sm">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">OpenRouter</span>
+                      <span data-design-text-token="mono-xs" class="px-1.5 py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-muted">Priority: #2</span>
+                    </div>
+                    <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">Default Model: free/auto</span>
+                    <span class="inline-flex items-center gap-1.5 font-mono text-mono-xs text-text-muted">
+                      <span class="w-1.5 h-1.5 rounded-full bg-text-muted shrink-0" aria-hidden="true"></span>
+                      <span data-design-text-token="mono-xs">Not Configured</span>
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-sm shrink-0">
+                    <button type="button" data-vault-action="Configure OpenRouter key in backend vault" class="px-sm py-1 rounded border border-border-subtle bg-surface hover:bg-surface-active text-text-primary font-label text-label-sm transition-colors duration-state-change">
+                      <span data-design-text-token="label-sm">Configure Key</span>
+                    </button>
+                    <div class="flex items-center gap-xs pl-xs">
+                      <span data-sub-label class="font-mono text-mono-xs text-text-muted">OFF</span>
+                      <button type="button" role="switch" aria-checked="false" aria-label="Toggle OpenRouter backend provider" data-admin-switch="sub" class="relative w-9 h-5 rounded-full bg-surface border border-border-subtle transition-colors duration-state-change shrink-0">
+                        <span class="block w-3 h-3 rounded-full bg-text-muted translate-x-1 transition-transform duration-state-change"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                  Each key is stored encrypted in the backend environment vault, completely isolated from user BYOK keys.
+                </p>
+                <span id="vault-status-label" data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted"></span>
+              </div>
+            </div>
+
+            <!-- Quota / Budget Summary + Emergency Kill Switch -->
+            <div class="pt-xs flex flex-wrap items-center justify-between gap-md">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted">
+                Max Budget: Rp 0 • Automatic paid fallback: DISABLED
+              </span>
+              <button type="button" id="kill-switch-btn" class="inline-flex items-center gap-xs px-md py-xs rounded-md border border-status-conflict/60 bg-status-conflict/15 hover:bg-status-conflict/25 text-text-primary font-label text-label-sm transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-[15px] text-status-conflict" aria-hidden="true">power_settings_new</span>
+                <span data-design-text-token="label-sm">Emergency Kill Switch</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 4. Global BYOK Controls Card (Strictly Separated from Built-in AI) -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-labelledby="global-byok-heading">
+            <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-border-subtle">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">key</span>
+                <h2 id="global-byok-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                  Global BYOK Switch
+                </h2>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span id="byok-master-label" data-design-text-token="mono-xs" class="font-mono text-mono-xs text-status-online">Master Switch: ON</span>
+                <button type="button" id="byok-master-switch" role="switch" aria-checked="true" aria-label="Global BYOK Master Switch" data-admin-switch="byok-master" class="relative w-10 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0">
+                  <span class="block w-3.5 h-3.5 rounded-full bg-text-primary translate-x-5 transition-transform duration-state-change"></span>
+                </button>
+              </div>
+            </div>
+
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+              If turned OFF, new BYOK requests are blocked. User configurations and API keys are preserved, and Built-in AI is NOT auto-enabled.
+            </p>
+          </section>
+
+          <!-- 5. System Maintenance & Recent Audit Log Card -->
+          <section class="bg-surface border border-border-subtle rounded-lg p-lg flex flex-col gap-md" aria-labelledby="maintenance-audit-heading">
+            <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-border-subtle">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">history</span>
+                <h2 id="maintenance-audit-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-text-primary">
+                  System Maintenance &amp; Recent Audit Log
+                </h2>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span id="maintenance-row-label" data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">Maintenance Mode: OFF</span>
+                <button type="button" id="maintenance-switch" role="switch" aria-checked="false" aria-label="Toggle Maintenance Mode" data-admin-switch="maintenance" class="relative w-10 h-5 rounded-full bg-surface-sunken border border-border-subtle transition-colors duration-state-change shrink-0">
+                  <span class="block w-3.5 h-3.5 rounded-full bg-text-muted translate-x-1 transition-transform duration-state-change"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact 3-Row Audit Log Table -->
+            <div class="border border-border-subtle rounded-md bg-surface-sunken overflow-hidden">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border-subtle bg-surface/60">
+                    <th data-design-text-token="mono-xs" class="px-md py-xs font-mono text-mono-xs uppercase text-text-muted font-medium">Timestamp</th>
+                    <th data-design-text-token="mono-xs" class="px-md py-xs font-mono text-mono-xs uppercase text-text-muted font-medium">Admin Action</th>
+                    <th data-design-text-token="mono-xs" class="px-md py-xs font-mono text-mono-xs uppercase text-text-muted font-medium text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                  <tr>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted whitespace-nowrap">Today, 14:20</td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-primary">Global BYOK status verified (ON)</td>
+                    <td class="px-md py-sm text-right whitespace-nowrap">
+                      <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-primary">Logged</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted whitespace-nowrap">Today, 11:05</td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-primary">Built-in AI Master Switch kept OFF</td>
+                    <td class="px-md py-sm text-right whitespace-nowrap">
+                      <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-primary">Logged</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="mono-xs" class="px-md py-sm font-mono text-mono-xs text-text-muted whitespace-nowrap">Yesterday</td>
+                    <td data-design-text-token="body-sm" class="px-md py-sm font-body text-body-sm text-text-primary">Security policy &amp; backup check passed</td>
+                    <td class="px-md py-sm text-right whitespace-nowrap">
+                      <span data-design-text-token="mono-xs" class="px-sm py-0.5 rounded-sm bg-surface border border-border-subtle font-mono text-mono-xs text-text-primary">Logged</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function setSwitchVisual(btn, on, isSmall) {
+        btn.setAttribute('aria-checked', String(on));
+        const knob = btn.querySelector('span');
+        if (isSmall) {
+          btn.className = on
+            ? 'relative w-9 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0'
+            : 'relative w-9 h-5 rounded-full bg-surface border border-border-subtle transition-colors duration-state-change shrink-0';
+          knob.className = on
+            ? 'block w-3 h-3 rounded-full bg-text-primary translate-x-5 transition-transform duration-state-change'
+            : 'block w-3 h-3 rounded-full bg-text-muted translate-x-1 transition-transform duration-state-change';
+        } else {
+          btn.className = on
+            ? 'relative w-10 h-5 rounded-full bg-accent-blue-hover border border-accent-blue transition-colors duration-state-change shrink-0'
+            : 'relative w-10 h-5 rounded-full bg-surface-sunken border border-border-subtle transition-colors duration-state-change shrink-0';
+          knob.className = on
+            ? 'block w-3.5 h-3.5 rounded-full bg-text-primary translate-x-5 transition-transform duration-state-change'
+            : 'block w-3.5 h-3.5 rounded-full bg-text-muted translate-x-1 transition-transform duration-state-change';
+        }
+      }
+
+      document.querySelectorAll('[data-admin-switch]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const kind = btn.getAttribute('data-admin-switch');
+          const next = btn.getAttribute('aria-checked') !== 'true';
+          setSwitchVisual(btn, next, kind === 'sub');
+
+          if (kind === 'sub') {
+            const lbl = btn.parentElement.querySelector('[data-sub-label]');
+            if (lbl) lbl.textContent = next ? 'ON' : 'OFF';
+          } else if (kind === 'builtin-master') {
+            document.getElementById('builtin-master-label').textContent = 'Master Switch: ' + (next ? 'ON' : 'OFF');
+          } else if (kind === 'byok-master') {
+            const lbl = document.getElementById('byok-master-label');
+            lbl.textContent = 'Master Switch: ' + (next ? 'ON' : 'OFF');
+            lbl.className = next ? 'font-mono text-mono-xs text-status-online' : 'font-mono text-mono-xs text-text-muted';
+          } else if (kind === 'maintenance') {
+            document.getElementById('maintenance-row-label').textContent = 'Maintenance Mode: ' + (next ? 'ON' : 'OFF');
+            document.getElementById('top-maintenance-text').textContent = 'Maintenance Mode: ' + (next ? 'ON' : 'OFF');
+            document.getElementById('top-maintenance-dot').className = next
+              ? 'w-2 h-2 rounded-full bg-status-pending shrink-0'
+              : 'w-2 h-2 rounded-full bg-status-online shrink-0';
+          }
+        });
+      });
+
+      document.getElementById('kill-switch-btn').addEventListener('click', function () {
+        const master = document.getElementById('builtin-master-switch');
+        setSwitchVisual(master, false, false);
+        document.getElementById('builtin-master-label').textContent = 'Master Switch: OFF (Killed)';
+        document.querySelectorAll('[data-admin-switch="sub"]').forEach(function (sub) {
+          setSwitchVisual(sub, false, true);
+          const lbl = sub.parentElement.querySelector('[data-sub-label]');
+          if (lbl) lbl.textContent = 'OFF';
+        });
+      });
+
+      const vaultStatus = document.getElementById('vault-status-label');
+      document.querySelectorAll('[data-vault-action]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          vaultStatus.textContent = btn.getAttribute('data-vault-action');
+          vaultStatus.className = 'font-mono text-mono-xs text-status-online';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
